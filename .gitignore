@@ -1,0 +1,13 @@
+*:Zone.Identifier
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+outputs/
+checkpoints/
+wandb/
+*.safetensors
+*.bin
