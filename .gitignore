@@ -11,3 +11,10 @@ checkpoints/
 wandb/
 *.safetensors
 *.bin
+# ACR Lung-RADS PDFs are copyrighted; keep them local
+screen/reference/*.pdf
+# Kaggle data copies (competition licenses); download commands in screen/screen_kaggle.py
+screen/data/
+# Essay data: texts and raw download are rebuilt by data/build_splits.py; only the id lists are committed
+data/raw/
+data/essays/

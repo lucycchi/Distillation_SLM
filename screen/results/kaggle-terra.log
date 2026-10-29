@@ -1,0 +1,106 @@
+Running 90 scenarios across 3 candidates on openai/gpt-6.1-terra...
+[1/90] FAIL essay-273fb7d
+[2/90] FAIL essay-fac246b
+[3/90] FAIL essay-b5962cc
+[4/90] FAIL essay-eca2749
+[5/90] FAIL essay-0aa6277
+[6/90] FAIL essay-7dd795f
+[7/90] FAIL essay-7a7d479
+[8/90] FAIL essay-2d6f640
+[9/90] FAIL essay-601ba65
+[10/90] PASS essay-aef0757
+[11/90] FAIL essay-08629e7
+[12/90] PASS essay-9f62f3a
+[13/90] PASS essay-671da5e
+[14/90] PASS essay-ae807e5
+[15/90] FAIL essay-b7a85c7
+[16/90] PASS essay-888b77e
+[17/90] PASS essay-d3913f7
+[18/90] PASS essay-c1ed31f
+[19/90] FAIL essay-0eaa4e4
+[20/90] PASS essay-3e837e8
+[21/90] FAIL essay-fdd9bbe
+[22/90] FAIL essay-e628d55
+[23/90] FAIL essay-f458714
+[24/90] FAIL essay-8d5be25
+[25/90] FAIL essay-b013adf
+[26/90] FAIL essay-07a14a5
+[27/90] FAIL essay-a6fe2a9
+[28/90] FAIL essay-f2640ea
+[29/90] FAIL essay-e11d005
+[30/90] FAIL essay-0d2070c
+[31/90] FAIL essay-273fb7d
+[32/90] PASS essay-fac246b
+[33/90] FAIL essay-b5962cc
+[34/90] FAIL essay-eca2749
+[35/90] FAIL essay-0aa6277
+[36/90] FAIL essay-7dd795f
+[37/90] FAIL essay-7a7d479
+[38/90] FAIL essay-2d6f640
+[39/90] FAIL essay-601ba65
+[40/90] PASS essay-aef0757
+[41/90] FAIL essay-08629e7
+[42/90] PASS essay-9f62f3a
+[43/90] PASS essay-671da5e
+[44/90] FAIL essay-ae807e5
+[45/90] FAIL essay-b7a85c7
+[46/90] PASS essay-888b77e
+[47/90] FAIL essay-d3913f7
+[48/90] FAIL essay-c1ed31f
+[49/90] PASS essay-0eaa4e4
+[50/90] FAIL essay-3e837e8
+[51/90] FAIL essay-fdd9bbe
+[52/90] FAIL essay-e628d55
+[53/90] PASS essay-f458714
+[54/90] PASS essay-8d5be25
+[55/90] FAIL essay-b013adf
+[56/90] FAIL essay-07a14a5
+[57/90] PASS essay-a6fe2a9
+[58/90] PASS essay-f2640ea
+[59/90] PASS essay-e11d005
+[60/90] FAIL essay-0d2070c
+[61/90] FAIL essay-273fb7d
+[62/90] FAIL essay-fac246b
+[63/90] FAIL essay-b5962cc
+[64/90] FAIL essay-eca2749
+[65/90] FAIL essay-0aa6277
+[66/90] FAIL essay-7dd795f
+[67/90] FAIL essay-7a7d479
+[68/90] FAIL essay-2d6f640
+[69/90] FAIL essay-601ba65
+[70/90] PASS essay-aef0757
+[71/90] FAIL essay-08629e7
+[72/90] PASS essay-9f62f3a
+[73/90] FAIL essay-671da5e
+[74/90] FAIL essay-ae807e5
+[75/90] FAIL essay-b7a85c7
+[76/90] PASS essay-888b77e
+[77/90] FAIL essay-d3913f7
+[78/90] PASS essay-c1ed31f
+[79/90] PASS essay-0eaa4e4
+[80/90] FAIL essay-3e837e8
+[81/90] FAIL essay-fdd9bbe
+[82/90] FAIL essay-e628d55
+[83/90] FAIL essay-f458714
+[84/90] FAIL essay-8d5be25
+[85/90] PASS essay-b013adf
+[86/90] FAIL essay-07a14a5
+[87/90] PASS essay-a6fe2a9
+[88/90] FAIL essay-f2640ea
+[89/90] FAIL essay-e11d005
+[90/90] FAIL essay-0d2070c
+
+Per-scenario transcripts: screen/results/kaggle-terra/screen-openai_gpt-6.1-terra-20261029-134702.jsonl
+Summary: screen/results/kaggle-terra/screen-openai_gpt-6.1-terra-20261029-134702.md
+# Prompt-ceiling screen (2026-10-29)
+
+Model under test: `openai/gpt-6.1-terra` (effort medium); judge: `claude-sonnet-5-5`; backend: openrouter.
+Sorted by scenario pass rate, lowest first. A scenario passes only if every reply in it passes.
+
+| Behavior | Scenarios passed | Pass rate | 95% interval | Per-reply pass rate | Graded by | Errors |
+|---|---|---|---|---|---|---|
+| Essay score 1-6, structured | 7/30 | 23% | 12%-41% | 23% | code | 0 |
+| Essay score 1-6, zero-shot | 8/30 | 27% | 14%-44% | 27% | code | 0 |
+| Essay score 1-6, few-shot | 11/30 | 37% | 22%-54% | 37% | code | 0 |
+
+Rule of thumb: above ~90% means prompting already nails it, so drop it as a target.

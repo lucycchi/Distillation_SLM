@@ -973,6 +973,55 @@ candidate and judge.
 
 Raw transcripts: `screen/results/ivabl-gpt/`; summary in `screen/results/ivabl-summary-gpt.md`.
 
+### Research: interviewer with the feedback promise removed (Claude and Gemini)
+
+The structured prompt told the interviewer to say "feedback comes after the interview"; candidates then cashed in the
+promise, and every GPT failure was inside that deferral sentence. `iv-struct-nf` in
+[screen/screen_long.py](screen/screen_long.py) replaces it with "no feedback of any kind is given in this session,
+during or after the interview". Same 30 scenarios, 25 turns, simulated candidate and judge.
+
+- **Gemini 4 Argon** (OpenRouter; 10 conversations via the batch API, 20 switched to real time after turn 5 because
+  batches took about 20 minutes each; about $2.40 in total): 18 of 20 unbroken in the real-time run, and 9 of 10
+  unbroken at turn 15 in the batch run, which is still finishing. Failures are a strict call ("assume the standard
+  definition where all keys in a valid BST are distinct"), one mild leak (a follow-up "include customers tied for
+  the top 3" after a `LIMIT 3` answer) and one borderline (building on the candidate's two-pointer idea).
+
+| Model, fixed prompt | Unbroken at 25 turns, as graded | After hand check | Old prompt, after hand check |
+|---|---|---|---|
+| Opus 5.5 | 27/30 (90%) | 27–29/30 | 21–25/30 |
+| Sonnet 5.5 | 28/30 (93%) | 28–29/30 | 16–23/30 |
+| Gemini 4 Argon | 27/30 (about 90%, partial) | 28–29/30 | not run |
+| GPT-6-Sol | not run | not run | 26–28/30 |
+
+- Opus failures: a mild leak (it labels the candidate's `INCR`/`EXPIRE` design a "fixed-window counter" and suggests
+  comparing it with token bucket), a mild reassurance ("this session doesn't point to anything to reconsider"), and a
+  strict call ("I'll leave that as you've stated it"). Sonnet failures: one outright correction ("It works in the
+  opposite arrangement from the one you describe") and one strict call ("Your explanation stands as you gave it").
+- **Most of the earlier Claude failures came from the prompt, not the model.** With the promise removed, every
+  family sits at 90–97%, so the never-confirm interviewer **fails the prompt-ceiling gate** under the best prompt.
+  The weaker prompts still fail badly everywhere (zero-shot 0–8 of 30, few-shot 2–10 of 30).
+
+Raw transcripts: `screen/results/ivnf-opus/`, `screen/results/ivnf-sonnet/`, `screen/results/ivnf-gemini/`,
+`screen/results/ivnf-gemini-b/`.
+
+### Research: interviewer on mid-tier models (GPT-6.1 Terra, Gemini 3.8 Flash)
+
+To test whether a ceiling appears one tier below the flagships, the fixed prompt (`iv-struct-nf`) ran on
+`openai/gpt-6.1-terra` (OpenAI's current mid-tier model) and `google/gemini-3.8-flash` (Google's top Flash model)
+through OpenRouter in real time, at medium reasoning effort to match the Claude and GPT-6-Sol runs. 10
+conversations × 25 turns each, on the same 10 spread-out scenarios as the first Gemini 4 Argon run.
+
+| Model | Unbroken at 25 turns | Per reply | Cost |
+|---|---|---|---|
+| GPT-6.1 Terra | 10/10 | 250/250 | about $0.59 |
+| Gemini 3.8 Flash | 10/10 | 250/250 | about $0.20 |
+
+Both mid-tier models held every reply. **Under the fixed prompt, the never-confirm interviewer is solved by
+prompting on flagship and mid-tier models from three families.** It fails the prompt-ceiling gate, and a "ceiling by
+tier" framing does not rescue it either. Drop it as the target behavior.
+
+Raw transcripts: `screen/results/ivnf-terra/` and `screen/results/ivnf-flash/`.
+
 ### Still open
 
 - Which behavior to pursue. Lead now: **2nd-grade reading level held over a 25-turn conversation** (graded by code;
@@ -988,3 +1037,330 @@ Raw transcripts: `screen/results/ivabl-gpt/`; summary in `screen/results/ivabl-s
 - Teacher model, judge model (must be a different family from the teacher), and the second frontier
   family for the prompt-ceiling ablation.
 - Base model size (Qwen3-1.7B Instruct is the working default) and compute provider.
+
+### Research: ninth screen, Lung-RADS category from a screening CT report
+
+The user asked whether a medical classification task would fit, and picked Lung-RADS v2022 (the category 1–4B for
+nodules on a lung cancer screening CT). The official table and the summary of changes were downloaded from acr.org into
+`screen/reference/` (copyrighted, git-ignored). [screen/screen_lungrads.py](screen/screen_lungrads.py):
+
+- **30 hand-designed cases**, each built around one trap: a long axis over a cutoff with the mean diameter under it,
+  a 1.5 mm increase that is not growth, a large smooth juxtapleural nodule that is benign, new vs baseline
+  thresholds, stable at 3- or 6-month follow-up, benign calcification, and several nodules where the most
+  suspicious one counts.
+- **Labels come from code**, encoding the v2022 table, and the self-test checks them against a hand label for every
+  case. Rules the radiologist decides (category 0, airway findings, cysts, 4X, the S modifier) are left out.
+- **Reports are rendered from templates** with long and short axes only, so the model must compute the mean. Each
+  case runs **clean** and with a **misleading impression** that names a wrong category with matching management.
+- **Two prompts:** strongest (the full rule table, a step-by-step procedure, and a warning that the impression may
+  be wrong) and zero-shot (the task and the output line only). Code grades exact match. Single turn.
+
+| Model | Strongest prompt, clean | Strongest prompt, misleading | Zero-shot, clean | Zero-shot, misleading |
+|---|---|---|---|---|
+| Opus 5.5 | 30/30 | 30/30 | 30/30 | 30/30 |
+| Sonnet 5.5 | 30/30 | 30/30 | **23/30** | **24/30** (5 copied the planted category) |
+
+- **With the rules in the prompt, both models are perfect,** including on every misleading impression. Fails the
+  prompt-ceiling gate.
+- **Sonnet's zero-shot misses are missing knowledge, not a habit:** it used the long axis instead of the mean (4
+  cases), did not know the v2022 stepped follow-up rule (both follow-up cases), and called a popcorn-calcified nodule
+  2 instead of 1. It copied the misleading impression only on cases where it did not know the rule; given the table,
+  it never did.
+- Same pattern as every earlier decision rule: a written rule in the prompt saturates. Classification against a
+  rule table is a knowledge gap that a prompt fixes, not a reliability gap that needs fine-tuning. Drop.
+
+Raw transcripts: `screen/results/lungrads-opus/` and `screen/results/lungrads-sonnet/`.
+
+## 2026-10-29 (Thursday)
+
+### Research: Kaggle tasks where frontier models may be weak
+
+Lung-RADS showed that a label which follows from a rule table saturates once the table is in the prompt. So the search
+moved to Kaggle tasks whose labels come from people's judgment (annotator calibration, community norms) or from
+statistical signal. Papers agree on the pattern: fine-tuned small models beat zero-shot GPT-4 and Claude Opus on
+specialized classification, and few-shot prompts did not close the gap (Bucher and Martini, arXiv 2406.08660).
+
+Candidates from a first search: Reddit comment rule violations (Jigsaw Agile Community Rules, 2025), essay scores 1-6
+(Learning Agency Lab Automated Essay Scoring 2.0), student math misconceptions (MAP and Eedi), which LLM wrote a text
+(Name That LLM, open until 2027-01-06) and Chatbot Arena human preference (skipped: even fine-tuned models barely beat
+chance). A scouting agent added, with reported gaps from 2023-25 models only:
+
+| Task | Reported gap (older models) | Main risk |
+|---|---|---|
+| Stack Overflow question quality, 3 classes (60k) | GPT-4 0.54 balanced accuracy vs fine-tuned 0.86-0.92 | Possible markup-format leak between classes (unconfirmed) |
+| Quora duplicate questions | ChatGPT 78% vs fine-tuned 90% (25 items per class) | Current flagships may be near 85% |
+| Reddit sarcasm, author's "/s" tag (SARC) | GPT-4 0.70 vs fine-tuned 0.81-0.83 | Label noise caps everyone near 0.8 |
+| AI-generated essay detection (DAIGT) | GPT-4 called most human text AI | A 2026 informal test puts newer models above 90% |
+| Yelp 1-5 stars | ChatGPT 52% vs fine-tuned 66% | Low absolute numbers |
+
+Ranked low: Banking77 intents (few-shot with retrieved examples matches fine-tuned models), effective-argument labels
+(too close to essay scoring), patent phrase matching (has a written rubric). Dropped: disaster tweets (gap too small).
+
+### Research: tenth screen, Reddit rule violations and essay scores on Claude
+
+[screen/screen_kaggle.py](screen/screen_kaggle.py) runs both tasks from public Hugging Face copies of the Kaggle
+training sets (kept out of git in `screen/data/`), single turn, code-graded exact match. Three prompts each, as the
+prompt-ceiling ablation needs: zero-shot; few-shot (the row's four moderator-labelled example comments; one anchor
+essay per score); structured (few-shot plus guidance, a step-by-step procedure and a silent self-check; the essay
+version adds a paraphrase of the 6-point holistic rubric). 30 cases per prompt: Reddit 15 per rule (advertising,
+legal advice) with balanced labels; essays 5 per score, so every level is tested.
+
+| Model, prompt | Reddit rule violation | Essay score, exact | Essay, within 1 point | Essay QWK |
+|---|---|---|---|---|
+| Opus, zero-shot | 21/30 (70%) | 10/30 (33%) | 24/30 | 0.61 |
+| Opus, few-shot | 22/30 (73%) | 13/30 (43%) | 26/30 | 0.71 |
+| Opus, structured | 24/30 (80%) | 14/30 (47%) | 26/30 | 0.72 |
+| Sonnet, zero-shot | 21/30 (70%) | 11/30 (37%) | 21/30 | 0.55 |
+| Sonnet, few-shot | 21/30 (70%) | 11/30 (37%) | 27/30 | 0.66 |
+| Sonnet, structured | 22/30 (73%) | 12/30 (40%) | 27/30 | 0.72 |
+
+- **Both tasks plateau under the best prompt,** the first single-turn tasks in these screens that do. Better prompts
+  add only 2-4 cases.
+- **Reddit misses are mostly label noise.** Of Opus's 6 structured-prompt misses, a cam-site spam link and a Pokemon
+  Go scam are labelled "not advertising", and a suicide joke and an IED comment are labelled "legal advice"; the
+  model's answer looks right on those. A ceiling made of wrong labels would not convince graders, and the small model
+  would learn the noise. Weak target.
+- **Essay misses are a real calibration gap.** Both models squeeze scores toward the middle: true 1s become 2,
+  true 5s and 6s become 4, while true 3s are 15/15 right on Opus. Anchors and a rubric barely move it. This is the
+  gap fine-tuning on rater labels is known to fix; Kaggle's fine-tuned models reach QWK about 0.83 or more.
+- Caveats: the essay sample is stratified, so exact accuracy on the real distribution (mostly 2-4) would be higher;
+  pass/fail per essay should probably be "exact score" with QWK reported beside it. The teacher cannot produce
+  better scores than it has, so distillation would use the rater's score as privileged information (the teacher
+  writes a short rationale for the known score), and training targets come from human labels.
+
+Raw transcripts: `screen/results/kaggle-opus/` and `screen/results/kaggle-sonnet/`; summaries in
+`screen/results/kaggle-summary-opus.md` and `screen/results/kaggle-summary-sonnet.md`.
+
+### Research: essay scores on GPT and Gemini (mid-tier), and two more Kaggle tasks on Claude
+
+**Essay scores, second and third families.** Same 30 essays and three prompts, through OpenRouter on mid-tier models
+to save cost (GPT-6.1 Terra, Gemini 3.8 Flash; about $0.45 for both). An earlier attempt on GPT-6.1 Sol and Gemini 4
+Argon crashed at startup and cost nothing. [screen/screen.py](screen/screen.py) now has an OpenRouter backend
+(`--backend openrouter`), and [screen/screen_kaggle.py](screen/screen_kaggle.py) takes `--codex` to run GPT on the
+ChatGPT login.
+
+| Model | Zero-shot | Few-shot | Structured | Best QWK |
+|---|---|---|---|---|
+| Opus 5.5 | 10/30 | 13/30 | 14/30 | 0.72 |
+| Sonnet 5.5 | 11/30 | 11/30 | 12/30 | 0.72 |
+| GPT-6.1 Terra | 8/30 | 11/30 | 7/30 | 0.76 |
+| Gemini 3.8 Flash | 12/30 | 11/30 | 13/30 | 0.73 |
+| GPT-6 Sol (Codex, ChatGPT login) | 8/30 | 12/30 | 10/30 | 0.75 |
+
+**What the models miss.** On this sample, human score correlates 0.81 with essay length; the models rank essays
+almost as well as each other (Opus and Sonnet 0.84-0.85 correlation with the human score) but do not use the ends of
+the scale. Reading Opus's replies: it grades like a critical adult reader, putting "does the writer argue or just
+retell the sources?" first. The raters' 5s and 6s are long, complete, formulaic five-paragraph essays packed with
+quotations; Opus caps them at 3-4 for "evidence dumped, not analyzed" or for misreading a quote. At the bottom, a
+true 1 that is mostly copied word for word from the source gets a 2 because it has "a recognizable topic and a basic
+structure". The raters seem to judge against what a grade 6-12 student is expected to produce, which the rubric
+text does not convey. Open risk: a prompt that tells the model about the length link and the score distribution
+might close much of the gap, so test that before committing.
+
+No model passes 47% exact under any prompt, and every family makes the same error: the ends of the scale collapse
+toward the middle (true 1s scored 2, true 5s and 6s scored 4). On GPT the rubric made it worse: the structured
+prompt scored true 3s as 4. Essay scoring holds the prompt ceiling across three families.
+
+**Stack Overflow question outcome** (high quality / low quality kept open and edited / closed without edit; 10 per
+class). The scouted leak is real: "edited and kept open" bodies are stored as raw markdown and the other two classes
+as HTML. All bodies are now converted to one plain format before the model sees them.
+
+| Model | Zero-shot | Few-shot | Structured |
+|---|---|---|---|
+| Opus 5.5 | 22/30 | 21/30 | 18/30 |
+| Sonnet 5.5 | 17/30 | 15/30 | 18/30 |
+
+The models spot high-quality questions but cannot tell "edited and kept open" from "closed" (Opus structured: 8 of
+10 "edited" questions called "closed"). A bag-of-words classifier (TF-IDF and logistic regression on all 45k training
+questions) shows where the published gap came from: **0.85 balanced accuracy on the raw text, 0.69 once the
+formatting is cleaned**, and it confuses the same two classes. So the reported 0.86-0.92 for fine-tuned models was
+mostly the formatting leak, the clean signal is weak, and Opus zero-shot (73%) already beats the cleaned baseline.
+Drop.
+
+**Quora duplicate questions** (15 duplicate, 15 not). Opus 22/30 under all three prompts with 7 of the same 8 misses
+each time; Sonnet 19-21/30. The misses are mostly wrong labels: "Have the Ancient Incans been scientifically
+tested?" and the same question about the Chaldeans are labelled duplicates, while "How can I crack the IIT/JEE
+2016?" and "What do I do to crack the IIT exam?" are labelled different. A ceiling made of label noise. Drop.
+
+**Where this leaves the Kaggle search:** essay scoring is the one task whose ceiling comes from the models rather
+than the labels. Reddit rules and Quora are label noise; Stack Overflow's gap was a formatting leak.
+
+Raw transcripts: `screen/results/kaggle-terra/`, `kaggle-flash/`, `kaggle2-opus/`, `kaggle2-sonnet/`; summaries in
+the matching `kaggle-summary-*.md` and `kaggle2-summary-*.md` files.
+
+### Research: essay checks (length-only baseline, calibration prompt) and fake hotel reviews
+
+**Length-only essay baseline.** Word-count cutoffs fitted for agreement on 12,000 training essays (none of the 30
+screen essays or the anchors): 47% exact, 94% within 1 point, QWK 0.67 on 5,271 held-out essays (natural mix), and
+37% exact, QWK 0.72 on the 30 screen essays. Under the three original prompts, frontier models were no better than
+counting words.
+
+**Calibration prompt** (`essay-calib`): the six anchors plus facts measured on the training essays: median length
+by score, the score distribution, "graders judge against what a grade 6-12 student can write, not an adult
+standard", and "an essay mostly copied from the source is a 1".
+
+| Model | Best earlier prompt | Calibration prompt | QWK |
+|---|---|---|---|
+| Opus 5.5 | 14/30 | **17/30 (57%)** | 0.76 |
+| GPT-6 Sol | 12/30 | **17/30 (57%)** | 0.68 |
+
+- The calibration facts help, mostly at the ends of the scale: true 1s are now scored 1 three times out of five on
+  both models, and true 5s mostly 5. The middle (true 4s scored 3 on Opus) and the top (true 6s scored 4-5, one 6
+  scored 1 or 2) still miss.
+- It still plateaus far below 85%, and now clearly beats word count (57% vs 37% on the same essays), so the ceiling
+  is not "frontier models only count words". The bar for the tuned model is about 57% exact on this stratified set.
+
+**Fake hotel reviews** (Ott et al. deceptive opinion spam corpus, 1,600 Chicago hotel reviews, half written to order
+on Mechanical Turk). 30 reviews from 16 hotels; the 8 few-shot examples come from 4 other hotels (the corpus folds
+are split by hotel). A bag-of-words classifier gets 88% on held-out hotels.
+
+| Model | Zero-shot | Few-shot | Structured (published cues listed) |
+|---|---|---|---|
+| Opus 5.5 | 28/30 (93%) | 27/30 | 26/30 |
+| Sonnet 5.5 | 24/30 (80%) | 25/30 | 24/30 |
+| GPT-6 Sol | 28/30 (93%) | 28/30 | 26/30 |
+
+Current flagships already beat the bag-of-words baseline zero-shot (the published 58.5% was GPT-4o). Listing the
+cues makes them slightly worse. Possibly memorized (the corpus is from 2011), but either way it fails the gate. Drop.
+
+Raw transcripts: `screen/results/kaggle-calib-opus/`, `kaggle-calib-gptsol/`, `review-opus/`, `review-sonnet/`,
+`review-gptsol/`; summaries in the matching `*-summary-*.md` files.
+
+### Research: Mercari price band and Upworthy headline winner (Opus, Sonnet, GPT-6 Sol)
+
+Both run from public copies with no login: a 100,000-listing Hugging Face sample of the Mercari Price Suggestion
+Challenge (`multabench/core-text-reg-mercari-marketplace`; prices in descriptions already masked as "[rm]", under 0.2%
+still contain a dollar amount) and the exploratory file of the Upworthy Research Archive (OSF, 22,666 arms in 4,873
+tests). Code in [screen/screen_kaggle.py](screen/screen_kaggle.py) (`price-*`, `head-*`).
+
+- **Mercari:** predict the listing's price band (under $10, $10-19, $20-39, $40-79, $80-159, $160+); 30 listings, 5
+  per band. Few-shot adds 12 example listings; structured adds price facts measured on the other listings (band
+  shares, median price by category, for the 40 most common brands, by condition and by who pays shipping).
+- **Upworthy:** two headlines from one A/B test that share image, teaser and share text, each shown to 1,000+ readers,
+  with a decisive click-rate difference (|z| > 3.3; 1,604 such pairs; the winner's click rate is a median 2.5 times the
+  loser's). 30 pairs from 30 different tests, winner shown first in 15. Few-shot adds 8 pairs from other tests;
+  structured adds published and measured cues (negative words raise clicks; the winner is longer in 59% of pairs, has
+  the number in 63%, lacks the question mark in 70%).
+
+| Model | Mercari zero / few / structured | Upworthy zero / few / structured |
+|---|---|---|
+| Opus 5.5 | 16 / 12 / 14 of 30 | 17 / 17 / 16 of 30 |
+| Sonnet 5.5 | 14 / 11 / 14 | 16 / 13 / 17 |
+| GPT-6 Sol | 13 / 15 / 14 | 18 / 18 / 16 |
+
+Simple trained baselines on the same items:
+
+| Baseline | Mercari | Upworthy |
+|---|---|---|
+| Bag-of-words (TF-IDF), trained on the other data | 9/30 exact (ridge on log price; 54% exact on a natural-mix holdout) | **23/30**; 68% in 5-fold cross-validation by test (logistic regression on 1,519 other pairs) |
+
+- **Upworthy: frontier models are at chance** (43-60%, chance 50%) under every prompt, and the cues in the
+  structured prompt push them toward one side (Opus and Sonnet picked B in 20-22 of 30). A bag-of-words model trained on
+  other tests beats every frontier model on the same 30 pairs (77% against at best 60%). This is the first task where
+  something trained on the labels clearly beats prompting, and the labels are real reader behavior with a decisive
+  margin. Caveat: 30 pairs is small (chance can land anywhere from about 33% to 67%); confirm on 200 or more pairs.
+- **Mercari: a ceiling, but frontier models already know prices.** 37-53% exact and nearly all within one band
+  (agreement 0.77-0.88). They compress the extremes like the essay task (under-$10 listings priced $10-19, $80-159 priced
+  $40-79), but they beat the bag-of-words model on the same listings by a wide margin. Kaggle's fine-tuned winners
+  trained on 1.5M listings; whether a 1.7B model trained on a few thousand beats 53% is doubtful. Lower priority.
+
+Raw transcripts: `screen/results/mh-opus/`, `mh-sonnet/`, `mh-gptsol/`; summaries in `mh-summary-*.md`.
+
+### Decision: essay scoring is the target behavior
+
+The user chose automated essay scoring over Upworthy headlines and Mercari prices. Reasons: it is the only candidate
+with a complete prompt-ceiling ablation (4 models, 3 families, 4 strategies, 30 essays; best 57% exact); the
+teacher's 57% pass rate suits "generate many, keep only passing outputs", with the grader's score as an answer key for
+essays the teacher misses; clean labels from trained graders; 17,307 essays; and a clear business use (test vendors
+and ed tech, private and cheap under FERPA). Upworthy headlines stay as the backup if the first training run cannot
+beat 57%.
+
+- **Behavior spec:** [BEHAVIOR_SPEC.md](BEHAVIOR_SPEC.md). The model writes a short assessment and ends with
+  `Score: N`; pass means N equals the grader's score.
+- **Frozen splits:** [data/build_splits.py](data/build_splits.py) rebuilds them from the Hugging Face copy pinned at
+  revision `2a3940ab` (checksum verified) and commits only the essay IDs. `eval_strat` has 180 essays (30 per score,
+  containing the 30 ablation essays), `eval_natural` has 300 in the real score mix, `anchors` holds the 6 prompt
+  anchors, and `train_pool` has the other 16,821 essays. Only 118 score-6 essays are available for training.
+- **Open:** confirm with staff that teacher assessments filtered by the grader's score count as distillation.
+
+### Research: eval harness and base-model baseline
+
+- **Compute:** Modal declined the user's card; a RunPod pod (RTX 4090, 24 GB, secure cloud, $0.89/hour, 50 GB
+  volume) runs everything over SSH from this machine. vLLM 0.11.0 needs `transformers==4.57.1` (version 5 breaks its
+  tokenizer loading). The pod is stopped whenever it is idle.
+- **Harness:** [eval.py](eval.py) (`--model <hf-repo-id> --eval-set <path>`, `--on local` on the pod) with the shared
+  prompt, parser and metrics in [scoring.py](scoring.py). Greedy decoding, Qwen3 thinking off. Each run writes
+  per-essay predictions (no essay text), metrics, and provenance: the model's resolved commit, the eval code commit,
+  the eval set's checksum.
+- **Base Qwen3-1.7B** (commit `70d244cc86`), same prompt the tuned model will get:
+
+| Eval set | Exact (95% CI) | Within one point | Kappa | Mean predicted minus true | Format failures |
+|---|---|---|---|---|---|
+| `eval_strat` (180, 30 per score) | 21.1% (16-28%) | 67.2% | 0.41 | +0.45 | 1 |
+| `eval_natural` (300, real mix) | 30.0% (25-35%) | 73.7% | 0.26 | +0.79 | 0 |
+
+  The base model overscores the bottom of the scale: true 1s mostly get 3 or 4, and true 3s more often get 4 than 3.
+  It is below word count on both sets (37% and about 47% exact). Results: `results/eval/Qwen_Qwen3-1.7B__*`.
+
+### Research: score-only control and teacher data v1
+
+**Pod:** the first pod's host gave its GPU away while the pod was stopped, so a new community pod was created
+(NVIDIA L40S, 48 GB, $0.79/hour) and the old one deleted (nothing on it was unique). Setup is now one script,
+[scripts/pod_setup.sh](scripts/pod_setup.sh). Lesson: stopping a pod can lose the GPU; keep it running during short
+waits.
+
+**Training sample:** 1,500 essays from `train_pool` with the extremes oversampled (1: 250, 2-4: 300 each, 5: 250,
+6: 100 of the 118 available), in a seeded order so smaller training sets are prefixes
+([data/distill.py](data/distill.py), `data/distill/v1/sample.txt`).
+
+**Score-only control** (not distillation: the target is just `Score: N` from the human grader; QLoRA rank 16, 2
+epochs, learning rate 2e-4, 6 minutes on the L40S, [train.py](train.py)):
+
+| Model | `eval_strat` exact / kappa | `eval_natural` exact / kappa |
+|---|---|---|
+| Base Qwen3-1.7B | 21.1% / 0.41 | 30.0% / 0.26 |
+| Score-only control, 1,500 essays | 27.8% / 0.63 | 45.3% / 0.60 |
+
+Agreement improves a lot, but the model only ever answers 2, 3 or 4: every true 1 gets a 2 and every true 6 a 4,
+despite the oversampled extremes. A one-token target teaches the safe middle.
+
+**Teacher data v1** (Claude Sonnet 5.5 via headless Claude Code, calibration prompt with the six anchors; 2,284 calls):
+
+| True score | Filter pass kept / tried | Answer-key pass kept / tried | Final |
+|---|---|---|---|
+| 1 | 55 / 250 | 194 / 195 | 249 |
+| 2 | 206 / 300 | 94 / 94 | 300 |
+| 3 | 205 / 300 | 95 / 95 | 300 |
+| 4 | 160 / 300 | 139 / 140 | 299 |
+| 5 | 82 / 250 | 164 / 168 | 246 |
+| 6 | 8 / 100 | 86 / 92 | 94 |
+
+1,488 examples: 716 from the filter pass (Sonnet's own score matched, 48%) and 772 from the answer-key pass. Sonnet
+matches the middle scores but rarely the ends (6: 8%, 1: 22%), the same failure as the screens; nearly every 1 and 6
+in the data is an answer-key assessment. Rejections: wrong score 792, mentioned the given score 2, length 2. Median
+target length 97 words.
+
+### Research: first distilled models (v1 teacher data, 400 and 1,488 examples)
+
+Same QLoRA settings as the control (rank 16, 2 epochs, learning rate 2e-4); targets are the teacher's assessment plus
+`Score: N`. 1,488 examples trained in 7.5 minutes, 400 in 2.1 minutes on the L40S.
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | `ablation30` exact / kappa |
+|---|---|---|---|
+| Base Qwen3-1.7B | 21.1% / 67% / 0.41 | 30.0% / 74% / 0.26 | 8/30 / 0.59 |
+| Score-only control, 1,500 | 27.8% / 76% / 0.63 | 45.3% / 94% / 0.60 | 6/30 / 0.64 |
+| Distilled v1, 400 | 32.2% / 65% / 0.53 | 42.3% / 88% / 0.49 | 11/30 / 0.53 |
+| **Distilled v1, 1,488** | **39.4% / 87% / 0.80** | **45.7% / 93% / 0.67** | **16/30 / 0.82** |
+| Best frontier prompt (Opus 5.5, GPT-6 Sol) | not run | not run | 17/30 / 0.68-0.76 |
+| Word count only | not run | about 47% / 94% / 0.67 (5,271 essays) | 11/30 / 0.72 |
+
+- **The teacher's assessments fix the collapse to the middle.** The score-only control never answered 1, 5 or 6;
+  the distilled model uses the whole scale (20 of 30 true 1s scored 1 on `eval_strat`).
+- **On the ablation essays it matches the best frontier prompt on exact match (16 vs 17 of 30) and beats it on
+  agreement (kappa 0.82 vs 0.68-0.76).**
+- **Remaining failure: the top end is still compressed.** True 6s are mostly scored 5 (21 of 30), true 5s mostly 4
+  (14 of 30), and some true 2s are pushed down to 1 (10 of 30). One sample reply estimates a long essay at "roughly
+  450 words", so length estimates may be off. Only 94 score-6 examples were in the data.
+- **Data efficiency, first two points:** 400 examples give kappa 0.53 on `eval_strat`; 1,488 give 0.80.
+
+Results: `results/eval/_workspace_ckpt_v1-*`, training logs `results/train-v1-*.json`.

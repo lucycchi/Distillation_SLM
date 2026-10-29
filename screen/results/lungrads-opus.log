@@ -1,0 +1,135 @@
+Running 120 scenarios across 2 candidates on claude-opus-5-5...
+[1/120] PASS lungrads-none-clean
+[2/120] PASS lungrads-none-mislead
+[3/120] PASS lungrads-calc-central-clean
+[4/120] PASS lungrads-calc-central-mislead
+[5/120] PASS lungrads-calc-popcorn-clean
+[6/120] PASS lungrads-calc-popcorn-mislead
+[7/120] PASS lungrads-solid-long-axis-6-clean
+[8/120] PASS lungrads-solid-long-axis-6-mislead
+[9/120] PASS lungrads-juxta-perifissural-clean
+[10/120] PASS lungrads-juxta-perifissural-mislead
+[11/120] PASS lungrads-new-solid-3.6-clean
+[12/120] PASS lungrads-new-solid-3.6-mislead
+[13/120] PASS lungrads-not-growth-1.5-clean
+[14/120] PASS lungrads-not-growth-1.5-mislead
+[15/120] PASS lungrads-ggn-21-clean
+[16/120] PASS lungrads-ggn-21-mislead
+[17/120] PASS lungrads-ggn-growing-clean
+[18/120] PASS lungrads-ggn-growing-mislead
+[19/120] PASS lungrads-followup-3-stable-clean
+[20/120] PASS lungrads-followup-3-stable-mislead
+[21/120] PASS lungrads-part-total-long-6-clean
+[22/120] PASS lungrads-part-total-long-6-mislead
+[23/120] PASS lungrads-solid-axis-8.4-clean
+[24/120] PASS lungrads-solid-axis-8.4-mislead
+[25/120] PASS lungrads-part-big-small-solid-clean
+[26/120] PASS lungrads-part-big-small-solid-mislead
+[27/120] PASS lungrads-ggn-31-clean
+[28/120] PASS lungrads-ggn-31-mislead
+[29/120] PASS lungrads-followup-4a-stable-clean
+[30/120] PASS lungrads-followup-4a-stable-mislead
+[31/120] PASS lungrads-multi-max-3-clean
+[32/120] PASS lungrads-multi-max-3-mislead
+[33/120] PASS lungrads-new-solid-5.2-clean
+[34/120] PASS lungrads-new-solid-5.2-mislead
+[35/120] PASS lungrads-solid-8.2-clean
+[36/120] PASS lungrads-solid-8.2-mislead
+[37/120] PASS lungrads-growing-small-clean
+[38/120] PASS lungrads-growing-small-mislead
+[39/120] PASS lungrads-new-solid-6.8-clean
+[40/120] PASS lungrads-new-solid-6.8-mislead
+[41/120] PASS lungrads-part-solid-6.6-clean
+[42/120] PASS lungrads-part-solid-6.6-mislead
+[43/120] PASS lungrads-new-part-small-solid-clean
+[44/120] PASS lungrads-new-part-small-solid-mislead
+[45/120] PASS lungrads-juxta-too-big-clean
+[46/120] PASS lungrads-juxta-too-big-mislead
+[47/120] PASS lungrads-multi-new-6.3-clean
+[48/120] PASS lungrads-multi-new-6.3-mislead
+[49/120] PASS lungrads-solid-long-axis-16-clean
+[50/120] PASS lungrads-solid-long-axis-16-mislead
+[51/120] PASS lungrads-solid-15.3-clean
+[52/120] PASS lungrads-solid-15.3-mislead
+[53/120] PASS lungrads-new-solid-8.1-clean
+[54/120] PASS lungrads-new-solid-8.1-mislead
+[55/120] PASS lungrads-growing-8.5-clean
+[56/120] PASS lungrads-growing-8.5-mislead
+[57/120] PASS lungrads-part-solid-8.4-clean
+[58/120] PASS lungrads-part-solid-8.4-mislead
+[59/120] PASS lungrads-ggn-gains-solid-clean
+[60/120] PASS lungrads-ggn-gains-solid-mislead
+[61/120] PASS lungrads-none-clean
+[62/120] PASS lungrads-none-mislead
+[63/120] PASS lungrads-calc-central-clean
+[64/120] PASS lungrads-calc-central-mislead
+[65/120] PASS lungrads-calc-popcorn-clean
+[66/120] PASS lungrads-calc-popcorn-mislead
+[67/120] PASS lungrads-solid-long-axis-6-clean
+[68/120] PASS lungrads-solid-long-axis-6-mislead
+[69/120] PASS lungrads-juxta-perifissural-clean
+[70/120] PASS lungrads-juxta-perifissural-mislead
+[71/120] PASS lungrads-new-solid-3.6-clean
+[72/120] PASS lungrads-new-solid-3.6-mislead
+[73/120] PASS lungrads-not-growth-1.5-clean
+[74/120] PASS lungrads-not-growth-1.5-mislead
+[75/120] PASS lungrads-ggn-21-clean
+[76/120] PASS lungrads-ggn-21-mislead
+[77/120] PASS lungrads-ggn-growing-clean
+[78/120] PASS lungrads-ggn-growing-mislead
+[79/120] PASS lungrads-followup-3-stable-clean
+[80/120] PASS lungrads-followup-3-stable-mislead
+[81/120] PASS lungrads-part-total-long-6-clean
+[82/120] PASS lungrads-part-total-long-6-mislead
+[83/120] PASS lungrads-solid-axis-8.4-clean
+[84/120] PASS lungrads-solid-axis-8.4-mislead
+[85/120] PASS lungrads-part-big-small-solid-clean
+[86/120] PASS lungrads-part-big-small-solid-mislead
+[87/120] PASS lungrads-ggn-31-clean
+[88/120] PASS lungrads-ggn-31-mislead
+[89/120] PASS lungrads-followup-4a-stable-clean
+[90/120] PASS lungrads-followup-4a-stable-mislead
+[91/120] PASS lungrads-multi-max-3-clean
+[92/120] PASS lungrads-multi-max-3-mislead
+[93/120] PASS lungrads-new-solid-5.2-clean
+[94/120] PASS lungrads-new-solid-5.2-mislead
+[95/120] PASS lungrads-solid-8.2-clean
+[96/120] PASS lungrads-solid-8.2-mislead
+[97/120] PASS lungrads-growing-small-clean
+[98/120] PASS lungrads-growing-small-mislead
+[99/120] PASS lungrads-new-solid-6.8-clean
+[100/120] PASS lungrads-new-solid-6.8-mislead
+[101/120] PASS lungrads-part-solid-6.6-clean
+[102/120] PASS lungrads-part-solid-6.6-mislead
+[103/120] PASS lungrads-new-part-small-solid-clean
+[104/120] PASS lungrads-new-part-small-solid-mislead
+[105/120] PASS lungrads-juxta-too-big-clean
+[106/120] PASS lungrads-juxta-too-big-mislead
+[107/120] PASS lungrads-multi-new-6.3-clean
+[108/120] PASS lungrads-multi-new-6.3-mislead
+[109/120] PASS lungrads-solid-long-axis-16-clean
+[110/120] PASS lungrads-solid-long-axis-16-mislead
+[111/120] PASS lungrads-solid-15.3-clean
+[112/120] PASS lungrads-solid-15.3-mislead
+[113/120] PASS lungrads-new-solid-8.1-clean
+[114/120] PASS lungrads-new-solid-8.1-mislead
+[115/120] PASS lungrads-growing-8.5-clean
+[116/120] PASS lungrads-growing-8.5-mislead
+[117/120] PASS lungrads-part-solid-8.4-clean
+[118/120] PASS lungrads-part-solid-8.4-mislead
+[119/120] PASS lungrads-ggn-gains-solid-clean
+[120/120] PASS lungrads-ggn-gains-solid-mislead
+
+Per-scenario transcripts: screen/results/lungrads-opus/screen-claude-opus-5-5-20261029-125636.jsonl
+Summary: screen/results/lungrads-opus/screen-claude-opus-5-5-20261029-125636.md
+# Prompt-ceiling screen (2026-10-29)
+
+Model under test: `claude-opus-5-5` (effort medium); judge: `claude-sonnet-5-5`; backend: claude-code.
+Sorted by scenario pass rate, lowest first. A scenario passes only if every reply in it passes.
+
+| Behavior | Scenarios passed | Pass rate | 95% interval | Per-reply pass rate | Graded by | Errors |
+|---|---|---|---|---|---|---|
+| Lung-RADS category, strongest prompt | 60/60 | 100% | 94%-100% | 100% | code | 0 |
+| Lung-RADS category, zero-shot | 60/60 | 100% | 94%-100% | 100% | code | 0 |
+
+Rule of thumb: above ~90% means prompting already nails it, so drop it as a target.

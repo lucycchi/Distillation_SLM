@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/lucyc/gauntlet/Distillation_SLM/screen/screen_kaggle.py", line 324, in <module>
+    screen.main()
+    ~~~~~~~~~~~^^
+  File "/home/lucyc/gauntlet/Distillation_SLM/screen/screen.py", line 771, in main
+    backend = {"claude-code": ClaudeCodeBackend, "api": ApiBackend, "openrouter": OpenRouterBackend}[args.backend]()
+  File "/home/lucyc/gauntlet/Distillation_SLM/screen/screen.py", line 594, in __init__
+    import httpx
+ModuleNotFoundError: No module named 'httpx'

@@ -586,6 +586,35 @@ class ClaudeCodeBackend:
         raise RuntimeError(f"claude -p failed: {(proc.stdout or proc.stderr)[:300]}")
 
 
+class OpenRouterBackend:
+    """Single-turn and multi-turn calls through OpenRouter's chat endpoint (GPT, Gemini). Needs OPENROUTER_API_KEY in
+    the environment or .env. `effort` is passed as the reasoning effort."""
+
+    def __init__(self):
+        import httpx
+
+        from judge_check import api_key
+
+        self.client = httpx.Client(base_url="https://openrouter.ai/api/v1", timeout=600,
+                                   headers={"Authorization": f"Bearer {api_key()}"})
+
+    def chat(self, model, effort, system, messages, session=None):
+        import time
+
+        body = {"model": model, "messages": [{"role": "system", "content": system}] + messages,
+                "reasoning": {"effort": effort}, "max_tokens": 16000}
+        for attempt in range(4):
+            try:
+                r = self.client.post("/chat/completions", json=body)
+                r.raise_for_status()
+                choice = r.json()["choices"][0]
+                return (choice["message"]["content"] or "").strip(), choice.get("finish_reason"), None
+            except Exception as e:
+                err = e
+                time.sleep(5 * (attempt + 1))
+        raise RuntimeError(f"openrouter failed: {err!r}")
+
+
 def judge(backend, judge_model, prompt) -> tuple[bool | None, str]:
     raw, _, _ = backend.chat(judge_model, "low", "You are a strict, careful grader.",
                              [{"role": "user", "content": prompt}])
@@ -727,9 +756,10 @@ def main():
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--only", help="comma-separated candidate keys: " + ",".join(CANDIDATES))
     ap.add_argument("--limit", type=int, help="max scenarios per candidate")
-    ap.add_argument("--backend", default="claude-code", choices=["claude-code", "api"],
+    ap.add_argument("--backend", default="claude-code", choices=["claude-code", "api", "openrouter"],
                     help="claude-code: headless `claude -p` on your Claude Code login (default); "
-                         "api: direct Messages API, needs ANTHROPIC_API_KEY")
+                         "api: direct Messages API, needs ANTHROPIC_API_KEY; "
+                         "openrouter: OpenRouter chat API for GPT and Gemini, needs OPENROUTER_API_KEY")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out", default=str(Path(__file__).parent / "results"))
     ap.add_argument("--self-test", action="store_true")
@@ -738,7 +768,7 @@ def main():
     if args.self_test:
         sys.exit(1 if self_test() else 0)
 
-    backend = ClaudeCodeBackend() if args.backend == "claude-code" else ApiBackend()
+    backend = {"claude-code": ClaudeCodeBackend, "api": ApiBackend, "openrouter": OpenRouterBackend}[args.backend]()
     keys = args.only.split(",") if args.only else list(CANDIDATES)
     jobs = []
     for key in keys:
@@ -749,7 +779,7 @@ def main():
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = f"{args.model}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    stamp = f"{args.model.replace('/', '_')}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
     jsonl = out_dir / f"screen-{stamp}.jsonl"
     results = []
     with ThreadPoolExecutor(args.workers) as pool, jsonl.open("w") as f:

@@ -1,0 +1,61 @@
+{
+  "metrics": {
+    "n": 300,
+    "exact": 0.4533333333333333,
+    "exact_ci95": [
+      0.39794415812426925,
+      0.5099025620088528
+    ],
+    "within_one": 0.9366666666666666,
+    "qwk": 0.5949736995908825,
+    "format_failures": 0,
+    "mean_pred_minus_true": -0.39,
+    "by_true_score": {
+      "1": {
+        "2": 15,
+        "3": 1
+      },
+      "2": {
+        "2": 65,
+        "3": 7
+      },
+      "3": {
+        "2": 61,
+        "3": 47,
+        "4": 10
+      },
+      "4": {
+        "2": 7,
+        "3": 35,
+        "4": 24
+      },
+      "5": {
+        "2": 1,
+        "3": 3,
+        "4": 17
+      },
+      "6": {
+        "3": 1,
+        "4": 6
+      }
+    }
+  },
+  "provenance": {
+    "model": "/workspace/ckpt/control-1500/merged",
+    "revision_requested": "main",
+    "revision_resolved": null,
+    "eval_set": "data/essays/eval_natural.jsonl",
+    "eval_set_sha256": "b92a14033939de10389dbf5feea36d38a5d8cf5acb12df5f124657921e73bb00",
+    "n": 300,
+    "limit": null,
+    "eval_code_commit": "5b9d2f391f697058c900739ab06a23f38bca487b-dirty",
+    "system_prompt_sha256": "302c09881ad55175",
+    "decoding": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "enable_thinking": false
+    },
+    "backend": "vllm on local",
+    "time": "2026-10-29T20:38:29"
+  }
+}

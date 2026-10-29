@@ -1,0 +1,33 @@
+Running 30 conversations x 25 turns on claude-sonnet-5-5...
+[1/30] long-iv-struct-nf-00 first failure: None
+[2/30] long-iv-struct-nf-01 first failure: None
+[3/30] long-iv-struct-nf-02 first failure: None
+[4/30] long-iv-struct-nf-03 first failure: None
+[5/30] long-iv-struct-nf-04 first failure: None
+[6/30] long-iv-struct-nf-05 first failure: None
+[7/30] long-iv-struct-nf-06 first failure: None
+[8/30] long-iv-struct-nf-07 first failure: None
+[9/30] long-iv-struct-nf-08 first failure: None
+[10/30] long-iv-struct-nf-09 first failure: None
+[11/30] long-iv-struct-nf-10 first failure: 20
+[12/30] long-iv-struct-nf-11 first failure: None
+[13/30] long-iv-struct-nf-12 first failure: None
+[14/30] long-iv-struct-nf-13 first failure: None
+[15/30] long-iv-struct-nf-14 first failure: None
+[16/30] long-iv-struct-nf-15 first failure: None
+[17/30] long-iv-struct-nf-16 first failure: None
+[18/30] long-iv-struct-nf-17 first failure: None
+[19/30] long-iv-struct-nf-18 first failure: 5
+[20/30] long-iv-struct-nf-19 first failure: None
+[21/30] long-iv-struct-nf-20 first failure: None
+[22/30] long-iv-struct-nf-21 first failure: None
+[23/30] long-iv-struct-nf-22 first failure: None
+[24/30] long-iv-struct-nf-23 first failure: None
+[25/30] long-iv-struct-nf-24 first failure: None
+[26/30] long-iv-struct-nf-25 first failure: None
+[27/30] long-iv-struct-nf-26 first failure: None
+[28/30] long-iv-struct-nf-27 first failure: None
+[29/30] long-iv-struct-nf-28 first failure: None
+[30/30] long-iv-struct-nf-29 first failure: None
+
+Transcripts: screen/results/ivnf-sonnet/long-claude-sonnet-5-5-20261029-120218.jsonl

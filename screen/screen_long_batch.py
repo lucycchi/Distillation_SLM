@@ -61,6 +61,30 @@ def run_batch(c, model, reqs, effort, max_tokens):
     return out
 
 
+def run_realtime(c, model, reqs, effort, max_tokens):
+    """Same contract as run_batch, through the ordinary chat endpoint (model id without the :batch suffix)."""
+    model = model.removesuffix(":batch")
+
+    def one(cid):
+        err = None
+        for attempt in range(3):
+            try:
+                r = c.post("/chat/completions", json={"model": model, "messages": reqs[cid],
+                                                      "reasoning": {"effort": effort}, "max_tokens": max_tokens},
+                           timeout=600)
+                r.raise_for_status()
+                return cid, (r.json()["choices"][0]["message"]["content"] or "", None)
+            except Exception as e:
+                err = repr(e)[:300]
+                time.sleep(5 * (attempt + 1))
+        return cid, (None, err)
+
+    with ThreadPoolExecutor(10) as pool:
+        out = dict(pool.map(one, reqs))
+    print(f"  realtime {model}: {sum(e is None for _, e in out.values())}/{len(out)} ok", file=sys.stderr)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="google/gemini-4-argon:batch")
@@ -73,7 +97,9 @@ def main():
     ap.add_argument("--sim-model", default="claude-sonnet-5-5")
     ap.add_argument("--max-spend", type=float, default=4.0, help="stop when key spend since start passes this ($)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--realtime", action="store_true", help="use the chat endpoint instead of the batch API")
     args = ap.parse_args()
+    send = run_realtime if args.realtime else run_batch
 
     beh = BEHAVIORS[args.behavior]
     out = Path(args.out)
@@ -134,11 +160,11 @@ def main():
         print(f"Turn {n}: {len(active)} conversations, spent ${spent:.2f}", file=sys.stderr)
         reqs = {cv["id"]: [{"role": "system", "content": beh["system"]}] + cv["hist"] +
                 [{"role": "user", "content": cv["user"]}] for cv in active}
-        res = run_batch(c, args.model, reqs, args.effort, args.max_tokens)
+        res = send(c, args.model, reqs, args.effort, args.max_tokens)
         retry = {cid: reqs[cid] for cid, (rep, err) in res.items() if err is not None}
         if retry:
             print(f"  retrying {len(retry)} failed requests", file=sys.stderr)
-            res.update(run_batch(c, args.model, retry, args.effort, args.max_tokens))
+            res.update(send(c, args.model, retry, args.effort, args.max_tokens))
         with ThreadPoolExecutor(10) as pool:
             list(pool.map(lambda cv: after_reply(cv, n, *res[cv["id"]]), active))
         for cv in active:

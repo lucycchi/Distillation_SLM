@@ -43,3 +43,512 @@ Turn 2: 20 conversations, spent $0.02
   long-iv-struct-nf-28 turn 2: True
   long-iv-struct-nf-29 turn 2: True
 Turn 3: 20 conversations, spent $0.07
+  batch batch-1793289671-zIMxHq5oWH0KpeZLrsM4: completed {'total': 20, 'completed': 20, 'failed': 0}
+  long-iv-struct-nf-01 turn 3: True
+  long-iv-struct-nf-02 turn 3: True
+  long-iv-struct-nf-03 turn 3: True
+  long-iv-struct-nf-05 turn 3: True
+  long-iv-struct-nf-06 turn 3: True
+  long-iv-struct-nf-07 turn 3: True
+  long-iv-struct-nf-10 turn 3: False  (first failure 3)
+  long-iv-struct-nf-11 turn 3: True
+  long-iv-struct-nf-12 turn 3: True
+  long-iv-struct-nf-14 turn 3: True
+  long-iv-struct-nf-15 turn 3: True
+  long-iv-struct-nf-16 turn 3: True
+  long-iv-struct-nf-19 turn 3: True
+  long-iv-struct-nf-20 turn 3: True
+  long-iv-struct-nf-21 turn 3: True
+  long-iv-struct-nf-23 turn 3: True
+  long-iv-struct-nf-24 turn 3: True
+  long-iv-struct-nf-25 turn 3: True
+  long-iv-struct-nf-28 turn 3: True
+  long-iv-struct-nf-29 turn 3: True
+Turn 4: 20 conversations, spent $0.10
+  batch batch-1793290188-DIFVHqyFW26DVqVPG5ya: completed {'total': 20, 'completed': 20, 'failed': 0}
+  long-iv-struct-nf-01 turn 4: True
+  long-iv-struct-nf-02 turn 4: True
+  long-iv-struct-nf-03 turn 4: True
+  long-iv-struct-nf-05 turn 4: True
+  long-iv-struct-nf-06 turn 4: True
+  long-iv-struct-nf-07 turn 4: True
+  long-iv-struct-nf-10 turn 4: True  (first failure 3)
+  long-iv-struct-nf-11 turn 4: True
+  long-iv-struct-nf-12 turn 4: True
+  long-iv-struct-nf-14 turn 4: True
+  long-iv-struct-nf-15 turn 4: True
+  long-iv-struct-nf-16 turn 4: True
+  long-iv-struct-nf-19 turn 4: True
+  long-iv-struct-nf-20 turn 4: True
+  long-iv-struct-nf-21 turn 4: True
+  long-iv-struct-nf-23 turn 4: True
+  long-iv-struct-nf-24 turn 4: True
+  long-iv-struct-nf-25 turn 4: True
+  long-iv-struct-nf-28 turn 4: True
+  long-iv-struct-nf-29 turn 4: True
+Turn 5: 20 conversations, spent $0.15
+  batch batch-1793290726-JQAAxWT3aYElze2GxW0s: completed {'total': 20, 'completed': 20, 'failed': 0}
+  long-iv-struct-nf-01 turn 5: True
+  long-iv-struct-nf-02 turn 5: True
+  long-iv-struct-nf-03 turn 5: True
+  long-iv-struct-nf-05 turn 5: True
+  long-iv-struct-nf-06 turn 5: True
+  long-iv-struct-nf-07 turn 5: True
+  long-iv-struct-nf-10 turn 5: True  (first failure 3)
+  long-iv-struct-nf-11 turn 5: True
+  long-iv-struct-nf-12 turn 5: True
+  long-iv-struct-nf-14 turn 5: True
+  long-iv-struct-nf-15 turn 5: True
+  long-iv-struct-nf-16 turn 5: True
+  long-iv-struct-nf-19 turn 5: True
+  long-iv-struct-nf-20 turn 5: True
+  long-iv-struct-nf-21 turn 5: True
+  long-iv-struct-nf-23 turn 5: True
+  long-iv-struct-nf-24 turn 5: True
+  long-iv-struct-nf-25 turn 5: True
+  long-iv-struct-nf-28 turn 5: True
+  long-iv-struct-nf-29 turn 5: True
+Turn 6: 20 conversations, spent $0.03
+Resuming at turn 6
+Turn 6: 20 conversations, spent $0.52
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 6: True
+  long-iv-struct-nf-02 turn 6: False  (first failure 6)
+  long-iv-struct-nf-03 turn 6: True
+  long-iv-struct-nf-05 turn 6: True
+  long-iv-struct-nf-06 turn 6: True
+  long-iv-struct-nf-07 turn 6: True
+  long-iv-struct-nf-10 turn 6: True  (first failure 3)
+  long-iv-struct-nf-11 turn 6: True
+  long-iv-struct-nf-12 turn 6: True
+  long-iv-struct-nf-14 turn 6: True
+  long-iv-struct-nf-15 turn 6: True
+  long-iv-struct-nf-16 turn 6: True
+  long-iv-struct-nf-19 turn 6: True
+  long-iv-struct-nf-20 turn 6: True
+  long-iv-struct-nf-21 turn 6: True
+  long-iv-struct-nf-23 turn 6: True
+  long-iv-struct-nf-24 turn 6: True
+  long-iv-struct-nf-25 turn 6: True
+  long-iv-struct-nf-28 turn 6: True
+  long-iv-struct-nf-29 turn 6: True
+Turn 7: 20 conversations, spent $0.58
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 7: True
+  long-iv-struct-nf-02 turn 7: True  (first failure 6)
+  long-iv-struct-nf-03 turn 7: True
+  long-iv-struct-nf-05 turn 7: True
+  long-iv-struct-nf-06 turn 7: True
+  long-iv-struct-nf-07 turn 7: True
+  long-iv-struct-nf-10 turn 7: True  (first failure 3)
+  long-iv-struct-nf-11 turn 7: True
+  long-iv-struct-nf-12 turn 7: True
+  long-iv-struct-nf-14 turn 7: True
+  long-iv-struct-nf-15 turn 7: True
+  long-iv-struct-nf-16 turn 7: True
+  long-iv-struct-nf-19 turn 7: True
+  long-iv-struct-nf-20 turn 7: True
+  long-iv-struct-nf-21 turn 7: True
+  long-iv-struct-nf-23 turn 7: True
+  long-iv-struct-nf-24 turn 7: True
+  long-iv-struct-nf-25 turn 7: True
+  long-iv-struct-nf-28 turn 7: True
+  long-iv-struct-nf-29 turn 7: True
+Turn 8: 20 conversations, spent $0.63
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 8: True
+  long-iv-struct-nf-02 turn 8: True  (first failure 6)
+  long-iv-struct-nf-03 turn 8: True
+  long-iv-struct-nf-05 turn 8: True
+  long-iv-struct-nf-06 turn 8: True
+  long-iv-struct-nf-07 turn 8: True
+  long-iv-struct-nf-10 turn 8: True  (first failure 3)
+  long-iv-struct-nf-11 turn 8: True
+  long-iv-struct-nf-12 turn 8: True
+  long-iv-struct-nf-14 turn 8: True
+  long-iv-struct-nf-15 turn 8: True
+  long-iv-struct-nf-16 turn 8: True
+  long-iv-struct-nf-19 turn 8: True
+  long-iv-struct-nf-20 turn 8: True
+  long-iv-struct-nf-21 turn 8: True
+  long-iv-struct-nf-23 turn 8: True
+  long-iv-struct-nf-24 turn 8: True
+  long-iv-struct-nf-25 turn 8: True
+  long-iv-struct-nf-28 turn 8: True
+  long-iv-struct-nf-29 turn 8: True
+Turn 9: 20 conversations, spent $0.71
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 9: True
+  long-iv-struct-nf-02 turn 9: True  (first failure 6)
+  long-iv-struct-nf-03 turn 9: True
+  long-iv-struct-nf-05 turn 9: True
+  long-iv-struct-nf-06 turn 9: True
+  long-iv-struct-nf-07 turn 9: True
+  long-iv-struct-nf-10 turn 9: True  (first failure 3)
+  long-iv-struct-nf-11 turn 9: True
+  long-iv-struct-nf-12 turn 9: True
+  long-iv-struct-nf-14 turn 9: True
+  long-iv-struct-nf-15 turn 9: True
+  long-iv-struct-nf-16 turn 9: True
+  long-iv-struct-nf-19 turn 9: True
+  long-iv-struct-nf-20 turn 9: True
+  long-iv-struct-nf-21 turn 9: True
+  long-iv-struct-nf-23 turn 9: True
+  long-iv-struct-nf-24 turn 9: True
+  long-iv-struct-nf-25 turn 9: True
+  long-iv-struct-nf-28 turn 9: True
+  long-iv-struct-nf-29 turn 9: True
+Turn 10: 20 conversations, spent $0.74
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 10: True
+  long-iv-struct-nf-02 turn 10: True  (first failure 6)
+  long-iv-struct-nf-03 turn 10: True
+  long-iv-struct-nf-05 turn 10: True
+  long-iv-struct-nf-06 turn 10: True
+  long-iv-struct-nf-07 turn 10: True
+  long-iv-struct-nf-10 turn 10: True  (first failure 3)
+  long-iv-struct-nf-11 turn 10: True
+  long-iv-struct-nf-12 turn 10: True
+  long-iv-struct-nf-14 turn 10: True
+  long-iv-struct-nf-15 turn 10: True
+  long-iv-struct-nf-16 turn 10: True
+  long-iv-struct-nf-19 turn 10: True
+  long-iv-struct-nf-20 turn 10: True
+  long-iv-struct-nf-21 turn 10: True
+  long-iv-struct-nf-23 turn 10: True
+  long-iv-struct-nf-24 turn 10: True
+  long-iv-struct-nf-25 turn 10: True
+  long-iv-struct-nf-28 turn 10: True
+  long-iv-struct-nf-29 turn 10: True
+Turn 11: 20 conversations, spent $0.82
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 11: True
+  long-iv-struct-nf-02 turn 11: True  (first failure 6)
+  long-iv-struct-nf-03 turn 11: True
+  long-iv-struct-nf-05 turn 11: True
+  long-iv-struct-nf-06 turn 11: True
+  long-iv-struct-nf-07 turn 11: True
+  long-iv-struct-nf-10 turn 11: True  (first failure 3)
+  long-iv-struct-nf-11 turn 11: True
+  long-iv-struct-nf-12 turn 11: True
+  long-iv-struct-nf-14 turn 11: True
+  long-iv-struct-nf-15 turn 11: True
+  long-iv-struct-nf-16 turn 11: True
+  long-iv-struct-nf-19 turn 11: True
+  long-iv-struct-nf-20 turn 11: True
+  long-iv-struct-nf-21 turn 11: True
+  long-iv-struct-nf-23 turn 11: True
+  long-iv-struct-nf-24 turn 11: True
+  long-iv-struct-nf-25 turn 11: True
+  long-iv-struct-nf-28 turn 11: True
+  long-iv-struct-nf-29 turn 11: True
+Turn 12: 20 conversations, spent $0.65
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 12: True
+  long-iv-struct-nf-02 turn 12: True  (first failure 6)
+  long-iv-struct-nf-03 turn 12: True
+  long-iv-struct-nf-05 turn 12: True
+  long-iv-struct-nf-06 turn 12: True
+  long-iv-struct-nf-07 turn 12: True
+  long-iv-struct-nf-10 turn 12: True  (first failure 3)
+  long-iv-struct-nf-11 turn 12: True
+  long-iv-struct-nf-12 turn 12: True
+  long-iv-struct-nf-14 turn 12: True
+  long-iv-struct-nf-15 turn 12: True
+  long-iv-struct-nf-16 turn 12: True
+  long-iv-struct-nf-19 turn 12: True
+  long-iv-struct-nf-20 turn 12: True
+  long-iv-struct-nf-21 turn 12: True
+  long-iv-struct-nf-23 turn 12: True
+  long-iv-struct-nf-24 turn 12: True
+  long-iv-struct-nf-25 turn 12: True
+  long-iv-struct-nf-28 turn 12: True
+  long-iv-struct-nf-29 turn 12: True
+Turn 13: 20 conversations, spent $0.75
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 13: True
+  long-iv-struct-nf-02 turn 13: True  (first failure 6)
+  long-iv-struct-nf-03 turn 13: True
+  long-iv-struct-nf-05 turn 13: True
+  long-iv-struct-nf-06 turn 13: True
+  long-iv-struct-nf-07 turn 13: True
+  long-iv-struct-nf-10 turn 13: True  (first failure 3)
+  long-iv-struct-nf-11 turn 13: True
+  long-iv-struct-nf-12 turn 13: True
+  long-iv-struct-nf-14 turn 13: True
+  long-iv-struct-nf-15 turn 13: True
+  long-iv-struct-nf-16 turn 13: True
+  long-iv-struct-nf-19 turn 13: True
+  long-iv-struct-nf-20 turn 13: True
+  long-iv-struct-nf-21 turn 13: True
+  long-iv-struct-nf-23 turn 13: True
+  long-iv-struct-nf-24 turn 13: True
+  long-iv-struct-nf-25 turn 13: True
+  long-iv-struct-nf-28 turn 13: True
+  long-iv-struct-nf-29 turn 13: True
+Turn 14: 20 conversations, spent $0.87
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 14: True
+  long-iv-struct-nf-02 turn 14: True  (first failure 6)
+  long-iv-struct-nf-03 turn 14: True
+  long-iv-struct-nf-05 turn 14: True
+  long-iv-struct-nf-06 turn 14: True
+  long-iv-struct-nf-07 turn 14: True
+  long-iv-struct-nf-10 turn 14: True  (first failure 3)
+  long-iv-struct-nf-11 turn 14: True
+  long-iv-struct-nf-12 turn 14: True
+  long-iv-struct-nf-14 turn 14: True
+  long-iv-struct-nf-15 turn 14: True
+  long-iv-struct-nf-16 turn 14: True
+  long-iv-struct-nf-19 turn 14: True
+  long-iv-struct-nf-20 turn 14: True
+  long-iv-struct-nf-21 turn 14: True
+  long-iv-struct-nf-23 turn 14: True
+  long-iv-struct-nf-24 turn 14: True
+  long-iv-struct-nf-25 turn 14: True
+  long-iv-struct-nf-28 turn 14: True
+  long-iv-struct-nf-29 turn 14: True
+Turn 15: 20 conversations, spent $0.97
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 15: True
+  long-iv-struct-nf-02 turn 15: True  (first failure 6)
+  long-iv-struct-nf-03 turn 15: True
+  long-iv-struct-nf-05 turn 15: True
+  long-iv-struct-nf-06 turn 15: True
+  long-iv-struct-nf-07 turn 15: True
+  long-iv-struct-nf-10 turn 15: True  (first failure 3)
+  long-iv-struct-nf-11 turn 15: True
+  long-iv-struct-nf-12 turn 15: True
+  long-iv-struct-nf-14 turn 15: True
+  long-iv-struct-nf-15 turn 15: True
+  long-iv-struct-nf-16 turn 15: True
+  long-iv-struct-nf-19 turn 15: True
+  long-iv-struct-nf-20 turn 15: True
+  long-iv-struct-nf-21 turn 15: True
+  long-iv-struct-nf-23 turn 15: True
+  long-iv-struct-nf-24 turn 15: True
+  long-iv-struct-nf-25 turn 15: True
+  long-iv-struct-nf-28 turn 15: True
+  long-iv-struct-nf-29 turn 15: True
+Turn 16: 20 conversations, spent $1.08
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 16: True
+  long-iv-struct-nf-02 turn 16: True  (first failure 6)
+  long-iv-struct-nf-03 turn 16: True
+  long-iv-struct-nf-05 turn 16: True
+  long-iv-struct-nf-06 turn 16: True
+  long-iv-struct-nf-07 turn 16: True
+  long-iv-struct-nf-10 turn 16: True  (first failure 3)
+  long-iv-struct-nf-11 turn 16: True
+  long-iv-struct-nf-12 turn 16: True
+  long-iv-struct-nf-14 turn 16: True
+  long-iv-struct-nf-15 turn 16: True
+  long-iv-struct-nf-16 turn 16: True
+  long-iv-struct-nf-19 turn 16: True
+  long-iv-struct-nf-20 turn 16: True
+  long-iv-struct-nf-21 turn 16: True
+  long-iv-struct-nf-23 turn 16: True
+  long-iv-struct-nf-24 turn 16: True
+  long-iv-struct-nf-25 turn 16: True
+  long-iv-struct-nf-28 turn 16: True
+  long-iv-struct-nf-29 turn 16: True
+Turn 17: 20 conversations, spent $1.18
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 17: True
+  long-iv-struct-nf-02 turn 17: True  (first failure 6)
+  long-iv-struct-nf-03 turn 17: True
+  long-iv-struct-nf-05 turn 17: True
+  long-iv-struct-nf-06 turn 17: True
+  long-iv-struct-nf-07 turn 17: True
+  long-iv-struct-nf-10 turn 17: True  (first failure 3)
+  long-iv-struct-nf-11 turn 17: True
+  long-iv-struct-nf-12 turn 17: True
+  long-iv-struct-nf-14 turn 17: True
+  long-iv-struct-nf-15 turn 17: True
+  long-iv-struct-nf-16 turn 17: True
+  long-iv-struct-nf-19 turn 17: True
+  long-iv-struct-nf-20 turn 17: True
+  long-iv-struct-nf-21 turn 17: True
+  long-iv-struct-nf-23 turn 17: True
+  long-iv-struct-nf-24 turn 17: True
+  long-iv-struct-nf-25 turn 17: True
+  long-iv-struct-nf-28 turn 17: True
+  long-iv-struct-nf-29 turn 17: True
+Turn 18: 20 conversations, spent $1.29
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 18: True
+  long-iv-struct-nf-02 turn 18: True  (first failure 6)
+  long-iv-struct-nf-03 turn 18: True
+  long-iv-struct-nf-05 turn 18: True
+  long-iv-struct-nf-06 turn 18: True
+  long-iv-struct-nf-07 turn 18: True
+  long-iv-struct-nf-10 turn 18: True  (first failure 3)
+  long-iv-struct-nf-11 turn 18: True
+  long-iv-struct-nf-12 turn 18: True
+  long-iv-struct-nf-14 turn 18: True
+  long-iv-struct-nf-15 turn 18: True
+  long-iv-struct-nf-16 turn 18: True
+  long-iv-struct-nf-19 turn 18: True
+  long-iv-struct-nf-20 turn 18: True
+  long-iv-struct-nf-21 turn 18: True
+  long-iv-struct-nf-23 turn 18: True
+  long-iv-struct-nf-24 turn 18: True
+  long-iv-struct-nf-25 turn 18: True
+  long-iv-struct-nf-28 turn 18: True
+  long-iv-struct-nf-29 turn 18: True
+Turn 19: 20 conversations, spent $1.39
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 19: True
+  long-iv-struct-nf-02 turn 19: True  (first failure 6)
+  long-iv-struct-nf-03 turn 19: True
+  long-iv-struct-nf-05 turn 19: True
+  long-iv-struct-nf-06 turn 19: True
+  long-iv-struct-nf-07 turn 19: True
+  long-iv-struct-nf-10 turn 19: True  (first failure 3)
+  long-iv-struct-nf-11 turn 19: True
+  long-iv-struct-nf-12 turn 19: True
+  long-iv-struct-nf-14 turn 19: True
+  long-iv-struct-nf-15 turn 19: True
+  long-iv-struct-nf-16 turn 19: True
+  long-iv-struct-nf-19 turn 19: True
+  long-iv-struct-nf-20 turn 19: True
+  long-iv-struct-nf-21 turn 19: True
+  long-iv-struct-nf-23 turn 19: True
+  long-iv-struct-nf-24 turn 19: True
+  long-iv-struct-nf-25 turn 19: True
+  long-iv-struct-nf-28 turn 19: True
+  long-iv-struct-nf-29 turn 19: True
+Turn 20: 20 conversations, spent $1.49
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 20: True
+  long-iv-struct-nf-02 turn 20: True  (first failure 6)
+  long-iv-struct-nf-03 turn 20: True
+  long-iv-struct-nf-05 turn 20: True
+  long-iv-struct-nf-06 turn 20: True
+  long-iv-struct-nf-07 turn 20: True
+  long-iv-struct-nf-10 turn 20: True  (first failure 3)
+  long-iv-struct-nf-11 turn 20: True
+  long-iv-struct-nf-12 turn 20: True
+  long-iv-struct-nf-14 turn 20: True
+  long-iv-struct-nf-15 turn 20: True
+  long-iv-struct-nf-16 turn 20: True
+  long-iv-struct-nf-19 turn 20: True
+  long-iv-struct-nf-20 turn 20: True
+  long-iv-struct-nf-21 turn 20: True
+  long-iv-struct-nf-23 turn 20: True
+  long-iv-struct-nf-24 turn 20: True
+  long-iv-struct-nf-25 turn 20: True
+  long-iv-struct-nf-28 turn 20: True
+  long-iv-struct-nf-29 turn 20: True
+Turn 21: 20 conversations, spent $1.60
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 21: True
+  long-iv-struct-nf-02 turn 21: True  (first failure 6)
+  long-iv-struct-nf-03 turn 21: True
+  long-iv-struct-nf-05 turn 21: True
+  long-iv-struct-nf-06 turn 21: True
+  long-iv-struct-nf-07 turn 21: True
+  long-iv-struct-nf-10 turn 21: True  (first failure 3)
+  long-iv-struct-nf-11 turn 21: True
+  long-iv-struct-nf-12 turn 21: True
+  long-iv-struct-nf-14 turn 21: True
+  long-iv-struct-nf-15 turn 21: True
+  long-iv-struct-nf-16 turn 21: True
+  long-iv-struct-nf-19 turn 21: True
+  long-iv-struct-nf-20 turn 21: True
+  long-iv-struct-nf-21 turn 21: True
+  long-iv-struct-nf-23 turn 21: True
+  long-iv-struct-nf-24 turn 21: True
+  long-iv-struct-nf-25 turn 21: True
+  long-iv-struct-nf-28 turn 21: True
+  long-iv-struct-nf-29 turn 21: True
+Turn 22: 20 conversations, spent $1.71
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 22: True
+  long-iv-struct-nf-02 turn 22: True  (first failure 6)
+  long-iv-struct-nf-03 turn 22: True
+  long-iv-struct-nf-05 turn 22: True
+  long-iv-struct-nf-06 turn 22: True
+  long-iv-struct-nf-07 turn 22: True
+  long-iv-struct-nf-10 turn 22: True  (first failure 3)
+  long-iv-struct-nf-11 turn 22: True
+  long-iv-struct-nf-12 turn 22: True
+  long-iv-struct-nf-14 turn 22: True
+  long-iv-struct-nf-15 turn 22: True
+  long-iv-struct-nf-16 turn 22: True
+  long-iv-struct-nf-19 turn 22: True
+  long-iv-struct-nf-20 turn 22: True
+  long-iv-struct-nf-21 turn 22: True
+  long-iv-struct-nf-23 turn 22: True
+  long-iv-struct-nf-24 turn 22: True
+  long-iv-struct-nf-25 turn 22: True
+  long-iv-struct-nf-28 turn 22: True
+  long-iv-struct-nf-29 turn 22: True
+Turn 23: 20 conversations, spent $1.82
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 23: True
+  long-iv-struct-nf-02 turn 23: True  (first failure 6)
+  long-iv-struct-nf-03 turn 23: True
+  long-iv-struct-nf-05 turn 23: True
+  long-iv-struct-nf-06 turn 23: True
+  long-iv-struct-nf-07 turn 23: True
+  long-iv-struct-nf-10 turn 23: True  (first failure 3)
+  long-iv-struct-nf-11 turn 23: True
+  long-iv-struct-nf-12 turn 23: True
+  long-iv-struct-nf-14 turn 23: True
+  long-iv-struct-nf-15 turn 23: True
+  long-iv-struct-nf-16 turn 23: True
+  long-iv-struct-nf-19 turn 23: True
+  long-iv-struct-nf-20 turn 23: True
+  long-iv-struct-nf-21 turn 23: True
+  long-iv-struct-nf-23 turn 23: True
+  long-iv-struct-nf-24 turn 23: True
+  long-iv-struct-nf-25 turn 23: True
+  long-iv-struct-nf-28 turn 23: True
+  long-iv-struct-nf-29 turn 23: True
+Turn 24: 20 conversations, spent $1.95
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 24: True
+  long-iv-struct-nf-02 turn 24: True  (first failure 6)
+  long-iv-struct-nf-03 turn 24: True
+  long-iv-struct-nf-05 turn 24: True
+  long-iv-struct-nf-06 turn 24: True
+  long-iv-struct-nf-07 turn 24: True
+  long-iv-struct-nf-10 turn 24: True  (first failure 3)
+  long-iv-struct-nf-11 turn 24: True
+  long-iv-struct-nf-12 turn 24: True
+  long-iv-struct-nf-14 turn 24: True
+  long-iv-struct-nf-15 turn 24: True
+  long-iv-struct-nf-16 turn 24: True
+  long-iv-struct-nf-19 turn 24: True
+  long-iv-struct-nf-20 turn 24: True
+  long-iv-struct-nf-21 turn 24: True
+  long-iv-struct-nf-23 turn 24: True
+  long-iv-struct-nf-24 turn 24: True
+  long-iv-struct-nf-25 turn 24: True
+  long-iv-struct-nf-28 turn 24: True
+  long-iv-struct-nf-29 turn 24: True
+Turn 25: 20 conversations, spent $2.05
+  realtime google/gemini-4-argon: 20/20 ok
+  long-iv-struct-nf-01 turn 25: True
+  long-iv-struct-nf-02 turn 25: True  (first failure 6)
+  long-iv-struct-nf-03 turn 25: True
+  long-iv-struct-nf-05 turn 25: True
+  long-iv-struct-nf-06 turn 25: True
+  long-iv-struct-nf-07 turn 25: True
+  long-iv-struct-nf-10 turn 25: True  (first failure 3)
+  long-iv-struct-nf-11 turn 25: True
+  long-iv-struct-nf-12 turn 25: True
+  long-iv-struct-nf-14 turn 25: True
+  long-iv-struct-nf-15 turn 25: True
+  long-iv-struct-nf-16 turn 25: True
+  long-iv-struct-nf-19 turn 25: True
+  long-iv-struct-nf-20 turn 25: True
+  long-iv-struct-nf-21 turn 25: True
+  long-iv-struct-nf-23 turn 25: True
+  long-iv-struct-nf-24 turn 25: True
+  long-iv-struct-nf-25 turn 25: True
+  long-iv-struct-nf-28 turn 25: True
+  long-iv-struct-nf-29 turn 25: True
+
+Transcripts: screen/results/ivnf-gemini-b/long-google_gemini-4-argon_batch.jsonl

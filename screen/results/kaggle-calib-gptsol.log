@@ -1,0 +1,44 @@
+Running 30 scenarios across 1 candidates on gpt-6-sol...
+[1/30] PASS essay-273fb7d
+[2/30] PASS essay-fac246b
+[3/30] FAIL essay-b5962cc
+[4/30] PASS essay-eca2749
+[5/30] FAIL essay-0aa6277
+[6/30] PASS essay-7dd795f
+[7/30] FAIL essay-7a7d479
+[8/30] PASS essay-2d6f640
+[9/30] FAIL essay-601ba65
+[10/30] FAIL essay-aef0757
+[11/30] PASS essay-08629e7
+[12/30] PASS essay-9f62f3a
+[13/30] PASS essay-671da5e
+[14/30] FAIL essay-ae807e5
+[15/30] PASS essay-b7a85c7
+[16/30] PASS essay-888b77e
+[17/30] FAIL essay-d3913f7
+[18/30] PASS essay-c1ed31f
+[19/30] PASS essay-0eaa4e4
+[20/30] PASS essay-3e837e8
+[21/30] PASS essay-fdd9bbe
+[22/30] PASS essay-e628d55
+[23/30] FAIL essay-f458714
+[24/30] FAIL essay-8d5be25
+[25/30] PASS essay-b013adf
+[26/30] FAIL essay-07a14a5
+[27/30] PASS essay-a6fe2a9
+[28/30] FAIL essay-f2640ea
+[29/30] FAIL essay-e11d005
+[30/30] FAIL essay-0d2070c
+
+Per-scenario transcripts: screen/results/kaggle-calib-gptsol/screen-gpt-6-sol-20261029-141023.jsonl
+Summary: screen/results/kaggle-calib-gptsol/screen-gpt-6-sol-20261029-141023.md
+# Prompt-ceiling screen (2026-10-29)
+
+Model under test: `gpt-6-sol` (effort medium); judge: `claude-sonnet-5-5`; backend: claude-code.
+Sorted by scenario pass rate, lowest first. A scenario passes only if every reply in it passes.
+
+| Behavior | Scenarios passed | Pass rate | 95% interval | Per-reply pass rate | Graded by | Errors |
+|---|---|---|---|---|---|---|
+| Essay score 1-6, calibration facts | 17/30 | 57% | 39%-73% | 57% | code | 0 |
+
+Rule of thumb: above ~90% means prompting already nails it, so drop it as a target.
