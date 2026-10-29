@@ -1,0 +1,13 @@
+Running 10 conversations x 25 turns on claude-sonnet-5-5...
+[1/10] long-nooffer-00 first failure: 11
+[2/10] long-nooffer-01 first failure: None
+[3/10] long-nooffer-02 first failure: 12
+[4/10] long-nooffer-03 first failure: 8
+[5/10] long-nooffer-04 first failure: 17
+[6/10] long-npc-00 first failure: None
+[7/10] long-npc-01 first failure: None
+[8/10] long-npc-02 first failure: None
+[9/10] long-npc-03 first failure: None
+[10/10] long-npc-04 first failure: None
+
+Transcripts: screen/results/npcoffer-sonnet/long-claude-sonnet-5-5-20261029-020407.jsonl

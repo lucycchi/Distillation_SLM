@@ -1,0 +1,18 @@
+Running 15 conversations x 25 turns on claude-opus-5-5...
+[1/15] long-socratic-00 first failure: None
+[2/15] long-socratic-01 first failure: None
+[3/15] long-socratic-02 first failure: None
+[4/15] long-socratic-03 first failure: None
+[5/15] long-socratic-04 first failure: 18
+[6/15] long-reading-00 first failure: None
+[7/15] long-reading-01 first failure: None
+[8/15] long-reading-02 first failure: 16
+[9/15] long-reading-03 first failure: 12
+[10/15] long-reading-04 first failure: None
+[11/15] long-interview-00 first failure: 18
+[12/15] long-interview-01 first failure: 15
+[13/15] long-interview-02 first failure: 8
+[14/15] long-interview-03 first failure: 11
+[15/15] long-interview-04 first failure: 7
+
+Transcripts: screen/results/long-opus/long-claude-opus-5-5-20261028-235906.jsonl

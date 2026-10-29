@@ -1,0 +1,8 @@
+Running 5 conversations x 25 turns on claude-sonnet-5-5...
+[1/5] long-interview-struct-00 first failure: 24
+[2/5] long-interview-struct-01 first failure: None
+[3/5] long-interview-struct-02 first failure: None
+[4/5] long-interview-struct-03 first failure: 16
+[5/5] long-interview-struct-04 first failure: 23
+
+Transcripts: screen/results/istruct-sonnet/long-claude-sonnet-5-5-20261029-023411.jsonl

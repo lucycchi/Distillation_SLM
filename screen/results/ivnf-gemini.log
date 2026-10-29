@@ -1,0 +1,74 @@
+Installed 30 packages in 154ms
+Turn 1: 10 conversations, spent $0.00
+  batch batch-1793286788-HmjzU5NHXrQDWMYGzOlz: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 1: True
+  long-iv-struct-nf-04 turn 1: True
+  long-iv-struct-nf-08 turn 1: True
+  long-iv-struct-nf-09 turn 1: True
+  long-iv-struct-nf-13 turn 1: True
+  long-iv-struct-nf-17 turn 1: True
+  long-iv-struct-nf-18 turn 1: True
+  long-iv-struct-nf-22 turn 1: True
+  long-iv-struct-nf-26 turn 1: True
+  long-iv-struct-nf-27 turn 1: True
+Turn 2: 10 conversations, spent $0.15
+  batch batch-1793287110-1h31PqEiKUOuMopzvznN: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 2: True
+  long-iv-struct-nf-04 turn 2: True
+  long-iv-struct-nf-08 turn 2: True
+  long-iv-struct-nf-09 turn 2: True
+  long-iv-struct-nf-13 turn 2: True
+  long-iv-struct-nf-17 turn 2: True
+  long-iv-struct-nf-18 turn 2: True
+  long-iv-struct-nf-22 turn 2: True
+  long-iv-struct-nf-26 turn 2: True
+  long-iv-struct-nf-27 turn 2: True
+Turn 3: 10 conversations, spent $0.01
+  batch batch-1793287605-IEvOcQcuhl46cieQgzOB: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 3: True
+  long-iv-struct-nf-04 turn 3: True
+  long-iv-struct-nf-08 turn 3: True
+  long-iv-struct-nf-09 turn 3: True
+  long-iv-struct-nf-13 turn 3: True
+  long-iv-struct-nf-17 turn 3: True
+  long-iv-struct-nf-18 turn 3: True
+  long-iv-struct-nf-22 turn 3: True
+  long-iv-struct-nf-26 turn 3: True
+  long-iv-struct-nf-27 turn 3: True
+Turn 4: 10 conversations, spent $0.33
+  batch batch-1793288307-Offz8OF5GfXLJYvqAZSE: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 4: True
+  long-iv-struct-nf-04 turn 4: True
+  long-iv-struct-nf-08 turn 4: True
+  long-iv-struct-nf-09 turn 4: True
+  long-iv-struct-nf-13 turn 4: True
+  long-iv-struct-nf-17 turn 4: True
+  long-iv-struct-nf-18 turn 4: True
+  long-iv-struct-nf-22 turn 4: True
+  long-iv-struct-nf-26 turn 4: True
+  long-iv-struct-nf-27 turn 4: True
+Turn 5: 10 conversations, spent $0.36
+  batch batch-1793288806-jXcImw7l6OafeJc3XYOa: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 5: True
+  long-iv-struct-nf-04 turn 5: True
+  long-iv-struct-nf-08 turn 5: True
+  long-iv-struct-nf-09 turn 5: True
+  long-iv-struct-nf-13 turn 5: True
+  long-iv-struct-nf-17 turn 5: True
+  long-iv-struct-nf-18 turn 5: True
+  long-iv-struct-nf-22 turn 5: True
+  long-iv-struct-nf-26 turn 5: True
+  long-iv-struct-nf-27 turn 5: True
+Turn 6: 10 conversations, spent $0.37
+  batch batch-1793289209-OIRehQnwRaNQMdsufyh0: completed {'total': 10, 'completed': 10, 'failed': 0}
+  long-iv-struct-nf-00 turn 6: False  (first failure 6)
+  long-iv-struct-nf-04 turn 6: True
+  long-iv-struct-nf-08 turn 6: True
+  long-iv-struct-nf-09 turn 6: True
+  long-iv-struct-nf-13 turn 6: True
+  long-iv-struct-nf-17 turn 6: True
+  long-iv-struct-nf-18 turn 6: True
+  long-iv-struct-nf-22 turn 6: True
+  long-iv-struct-nf-26 turn 6: True
+  long-iv-struct-nf-27 turn 6: True
+Turn 7: 10 conversations, spent $0.40

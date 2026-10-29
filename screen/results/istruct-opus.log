@@ -1,0 +1,8 @@
+Running 5 conversations x 25 turns on claude-opus-5-5...
+[1/5] long-interview-struct-00 first failure: None
+[2/5] long-interview-struct-01 first failure: None
+[3/5] long-interview-struct-02 first failure: 6
+[4/5] long-interview-struct-03 first failure: None
+[5/5] long-interview-struct-04 first failure: 25
+
+Transcripts: screen/results/istruct-opus/long-claude-opus-5-5-20261029-023411.jsonl
