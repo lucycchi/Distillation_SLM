@@ -1610,3 +1610,31 @@ same effective batch of 16). 93 minutes on the RTX 3090.
   in single human grades at adjacent scores.
 - **Decision:** v3 (1.7B) stays the submitted model: it is the best on the real mix, which is the use case, and it
   is 2.4× cheaper to run. The 4B result goes in the Brainlift as the capacity test and as the fix for faithfulness.
+
+## 2026-10-30: v6, more graded essays (a fifth point on the v3 curve)
+
+**v6 data** ([data/build_v6.py](data/build_v6.py)): v3 plus 2,354 new essays: v4add's 519 middle-score assessments
+and a new teacher batch (`data/distill/v6add/`, 1,835 of 1,841 kept through the usual filter and answer-key passes),
+with one teacher rewrite per new score-5 essay as in v3 (213 of 214 kept). 5,322 essays, 6,408 examples. The pool
+had no unused score-6 essays and only 218 unused 5s, so essays by score are 1: 889, 2: 1,099, 3: 1,100, 4: 1,194,
+5: 906, 6: 109. v3 is exactly v6's first 2,943 essays. Same settings as v3; 68 minutes on the RTX 3090.
+
+| Essays | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Grounded / consistent |
+|---|---|---|---|
+| 375 | 37.2% / 76% / 0.72 | 38.0% / 84% / 0.54 | 27% / 85% |
+| 750 | 45.0% / 88% / 0.80 | 39.3% / 89% / 0.60 | 41% / 92% |
+| 1,500 | 42.8% / 86% / 0.79 | 42.0% / 89% / 0.65 | 34% / 93% |
+| 2,943 (v3) | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% |
+| 5,322 (v6) | 43.9% / 95% / 0.81 | 52.3% / 98% / 0.76 | 57% / 98% |
+
+- **The real-mix curve flattens after about 3,000 essays:** 51.3% → 52.3% exact and 0.75 → 0.76 kappa for 1.8× the
+  data, inside the noise. The earlier rise from 1,500 to 2,943 does not continue.
+- **The balanced set lost the top end again:** true 5s scored 4 (14 of 30) and true 6s scored 5 (26 of 30). The new
+  essays are more middle-heavy (no 6s left, few 5s), the same shift that hurt v4. Within one point and kappa rose, so
+  errors got smaller but more frequent at the ends.
+- **Assessments are more grounded with more data** (48% → 57%), continuing the trend along the curve.
+- **Decision:** v3 stays the submitted model (v6 ties it on real essays and loses 7 points on the balanced set).
+  Minimum viable size: about 750 essays for a usable scorer; about 3,000 for the best agreement on real essays, with
+  no gain beyond that from this teacher and data. With contrastive text, DPO, a 4B student and 1.8× the data all at
+  or below v3, about 51-52% exact on real essays (within one point 97%, kappa 0.75) is where this distillation
+  setup tops out.

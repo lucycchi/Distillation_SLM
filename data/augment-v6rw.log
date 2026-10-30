@@ -1,0 +1,11 @@
+214 rewrites to write with claude-sonnet-5-5
+[100/214]
+[200/214]
+# Teacher rewrite stats
+
+| Score | Kept / tried |
+|---|---|
+| 5 | 213 / 214 |
+
+Base examples: 1835; rewrites kept: 213; total: 2048
+Rejections: scored 3 1
