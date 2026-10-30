@@ -1516,3 +1516,25 @@ examples, same order):
   middle scores better than the student learns from about 3,000 examples.
 - **Decision:** v3 stays the submitted model. Next: run the final data-efficiency curve on the v3 recipe, and fix
   assessment faithfulness by giving the teacher the true word count rather than removing counts.
+
+## 2026-10-30: v5, contrastive teacher rewrites for the middle scores
+
+**v5 data** ([data/augment.py](data/augment.py) with `--extra 2:1,3:1,4:1 --both-neighbors`): v3's 3,841 examples
+plus one new teacher assessment for every score-2, 3 and 4 essay, written with the grader's score as an answer key
+and asked to explain why the essay earns its score "rather than a 2 or a 4" (the neighbours on both sides). 1,695 of
+1,697 passed the checks; 5,536 examples in all. The inputs are unchanged: same essays, same prompt; only the teacher
+text the student learns from changes. Trained on a community RTX 3090 ($0.22/hour, 59 minutes).
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Judge: grounded / consistent |
+|---|---|---|---|
+| v3 (published) | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% |
+| v5 | 52.2% / 93% / 0.84 | 48.0% / 96% / 0.75 | 51% / 97% |
+
+- **Balanced set: v5's best kappa yet** (0.84), with true 1s up (18 of 30 vs about 14) and fewer far misses.
+- **Real mix: no gain in the middle, where it was aimed.** True 2s 35 vs 36, true 3s 56 vs 60, true 4s 35 vs 34.
+  True 5s fell from 15 of 21 to 8 (scored 4): the extra middle-score text pulls the top down, as in v4.
+- All differences are within the 95% intervals (about ±6 points).
+- **Decision:** v5 does not meet the bar (better on the real mix without losing the balanced set), so v3 stays the
+  submitted model and the recipe for the data-efficiency curve. Contrastive explanations did not teach the student to
+  separate neighbouring middle scores; that points to the preference-tuning step (scoring the right number against
+  an off-by-one one) rather than more supervised text.

@@ -16,6 +16,7 @@ Writes data/distill/<name>/:
   order.txt            copied from the base set (rewrites follow their essay)
 
   uv run data/augment.py --base v2 --name v3 --extra 6:2,5:1 --workers 12
+  uv run data/augment.py --base v3 --name v5 --extra 2:1,3:1,4:1 --both-neighbors --workers 12
 """
 
 import argparse
@@ -35,8 +36,10 @@ ANGLES = ["Lead with the development of ideas and how evidence is used and expla
           "Lead with organization, coherence, and control of language and mechanics."]
 
 
-def rewrite_message(essay, score, k):
-    lower = f" rather than a {score - 1}" if score > 1 else ""
+def rewrite_message(essay, score, k, both=False):
+    """both=True contrasts with both neighbouring scores ("a 3 rather than a 2 or a 4"); otherwise only the lower one."""
+    near = [s for s in (score - 1, score + 1) if 1 <= s <= 6] if both else [s for s in (score - 1,) if s >= 1]
+    lower = f" rather than a {' or a '.join(map(str, near))}" if near else ""
     return (scoring.USER_TEMPLATE.format(essay=essay.strip()) +
             f"\n\nThis essay's correct holistic score is {score}. Write an assessment that explains why it earns a "
             f"{score}{lower}, naming the specific features that put it at this level. {ANGLES[k % len(ANGLES)]} "
@@ -53,6 +56,8 @@ def main():
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--both-neighbors", action="store_true",
+                    help="contrast with the score above as well as below (for middle scores)")
     args = ap.parse_args()
 
     import screen
@@ -73,7 +78,7 @@ def main():
         r, k = job
         try:
             reply, _, _ = backend.chat(args.model, args.effort, system,
-                                       [{"role": "user", "content": rewrite_message(essays[r["essay_id"]], r["score"], k)}])
+                                       [{"role": "user", "content": rewrite_message(essays[r["essay_id"]], r["score"], k, args.both_neighbors)}])
         except Exception as e:
             return r, k, None, False, f"error {e!r}"[:200]
         ok, why, _ = check(reply, r["score"], True)
