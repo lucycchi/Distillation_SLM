@@ -21,7 +21,7 @@ Each item the PRD lists for the early submission, and where it is. Pinned versio
 | At least 2 data-efficiency points | Done (3) | 400, 1,488 and 2,943 examples, same recipe; table below |
 | Draft artifacts: dataset shape | Done | "Dataset shape" below |
 | Draft artifacts: model checkpoint | Done | Hugging Face commit above |
-| Draft artifacts: in-progress Brainlift | Outline | [docs/brainlift_outline.md](brainlift_outline.md) |
+| Draft artifacts: in-progress Brainlift | Outline | [brainlift.md](../brainlift.md) |
 | 3-5 minute demo video | Done (3:40) | `release/demo/demo_video.mp4`, built by [release/demo/build_video.py](../release/demo/build_video.py) |
 
 ## Base vs tuned

@@ -7,7 +7,7 @@ Numbers marked "to fill" come from runs still to do before the final submission 
 ## 1. Purpose
 
 - **Behavior:** given a US grade 6-12 student essay, write a short assessment and give the 1-6 holistic score a
-  trained human grader would give ([BEHAVIOR_SPEC.md](../BEHAVIOR_SPEC.md)).
+  trained human grader would give ([BEHAVIOR_SPEC.md](BEHAVIOR_SPEC.md)).
 - **Why it matters:** automated essay scoring is a working business (test vendors, ed-tech writing tools). Buyers need
   agreement with their own trained graders, at volume, privately (student essays are protected under FERPA) and
   cheaply. A small model on the buyer's own hardware fits that.
@@ -19,7 +19,7 @@ Numbers marked "to fill" come from runs still to do before the final submission 
 **Thesis:** the gap between frontier models and trained graders is calibration, not understanding, and calibration
 is learned from scored examples, not from instructions.
 
-Evidence for the first half (from the prompt-ceiling ablation, [docs/prompt_ceiling_ablation.md](prompt_ceiling_ablation.md)):
+Evidence for the first half (from the prompt-ceiling ablation, [docs/prompt_ceiling_ablation.md](docs/prompt_ceiling_ablation.md)):
 
 - Frontier models rank essays well (Opus and Sonnet correlate 0.84-0.85 with the grader's score) but score them to
   the wrong standard: long, quotation-heavy essays graders give 5-6 are marked down for "evidence dumped, not
@@ -94,8 +94,8 @@ Points to make:
 
 ## 7. Sources to cite
 
-- Prompt-ceiling ablation: [docs/prompt_ceiling_ablation.md](prompt_ceiling_ablation.md)
-- Every screen and decision, dated: [research_and_decisions.md](../research_and_decisions.md)
+- Prompt-ceiling ablation: [docs/prompt_ceiling_ablation.md](docs/prompt_ceiling_ablation.md)
+- Every screen and decision, dated: [research_and_decisions.md](research_and_decisions.md)
 - Model: `lucycccc/qwen3-1.7b-essay-scorer`, weights commit `a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e`
 - Data: Learning Agency Lab Automated Essay Scoring 2.0 (PERSUADE corpus), CC BY-NC 4.0
 - Bucher and Martini (2024), "Fine-Tuned 'Small' LLMs (Still) Significantly Outperform Zero-Shot Generative AI Models
