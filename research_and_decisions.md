@@ -1538,3 +1538,27 @@ text the student learns from changes. Trained on a community RTX 3090 ($0.22/hou
   submitted model and the recipe for the data-efficiency curve. Contrastive explanations did not teach the student to
   separate neighbouring middle scores; that points to the preference-tuning step (scoring the right number against
   an off-by-one one) rather than more supervised text.
+
+## 2026-10-30: data-efficiency curve on the v3 recipe
+
+v3 stayed the submitted model, so the final curve uses its recipe: the same data and settings, trained on nested
+prefixes of v3's order file (375, 750 and 1,500 essays, plus the full 2,943-essay v3). Every prefix keeps a similar
+score mix; essays scored 5 or 6 bring their teacher rewrites, so example counts run above essay counts. Community RTX
+3090. The judge (Gemini 3.8 Flash) scored each model's balanced-set assessments.
+
+| Essays (examples) | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Grounded / consistent | Train minutes |
+|---|---|---|---|---|
+| 375 (501) | 37.2% / 76% / 0.72 | 38.0% / 84% / 0.54 | 27% / 85% | 5.6 |
+| 750 (993) | 45.0% / 88% / 0.80 | 39.3% / 89% / 0.60 | 41% / 92% | 11.7 |
+| 1,500 (1,928) | 42.8% / 86% / 0.79 | 42.0% / 89% / 0.65 | 34% / 93% | 21.8 |
+| 2,943 (3,841), v3 | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% | about 40 (RTX 4090) |
+
+- **The balanced set saturates early:** kappa reaches 0.80 at 750 essays and does not rise after. 750 essays are
+  enough to learn the scale's order and use all six scores.
+- **The real mix keeps improving:** 38% → 39% → 42% → 51% exact, kappa 0.54 → 0.75, with no plateau at 2,943. Telling
+  neighbouring middle scores apart is what the extra data buys, and it is not saturated. Unlike v4, whose curve
+  flattened at about 1,500.
+- **Minimum viable size:** about 750 essays for a usable scorer (within one point 88-89%, kappa 0.80 balanced). The
+  full 2,943 for the best agreement on real essays, which is the use case.
+- **Groundedness also rises with data** (27% → 48%), though it stays the weakest part of the behavior.
+- The 750 → 1,500 dip on the balanced set (45.0% vs 42.8%) is within noise (intervals about ±7 points).
