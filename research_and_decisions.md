@@ -1551,7 +1551,7 @@ score mix; essays scored 5 or 6 bring their teacher rewrites, so example counts 
 | 375 (501) | 37.2% / 76% / 0.72 | 38.0% / 84% / 0.54 | 27% / 85% | 5.6 |
 | 750 (993) | 45.0% / 88% / 0.80 | 39.3% / 89% / 0.60 | 41% / 92% | 11.7 |
 | 1,500 (1,928) | 42.8% / 86% / 0.79 | 42.0% / 89% / 0.65 | 34% / 93% | 21.8 |
-| 2,943 (3,841), v3 | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% | about 40 (RTX 4090) |
+| 2,943 (3,841), v3 | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% | 21.4 (RTX 4090) |
 
 - **The balanced set saturates early:** kappa reaches 0.80 at 750 essays and does not rise after. 750 essays are
   enough to learn the scale's order and use all six scores.
