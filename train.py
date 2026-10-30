@@ -3,6 +3,7 @@
   python train.py --data data/distill/v1/train.jsonl --order data/distill/v1/sample.txt --n 1500 --out /workspace/ckpt/v1-1500
   python train.py --data data/distill/v2/train.jsonl --order data/distill/v2/order.txt --n 3000 --repeat 5:2,6:3 --out ...
   python train.py --data data/distill/control/train.jsonl --order data/distill/v1/sample.txt --n 1500 --out ...
+  python train.py --base Qwen/Qwen3-4B --base-revision 1cfa9a7208912126459214e8b04321603b3df60c --batch 2 --accum 8 ...
 
 --data is JSONL with essay_id, score and target (the reply the student should write, ending in "Score: N"); essay texts
 come from data/essays/train_pool.jsonl. --order fixes the example order: the first --n IDs of it that have an example
@@ -57,6 +58,8 @@ def build_examples(args, tok):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--base", default=BASE)
+    ap.add_argument("--base-revision", default=BASE_REVISION)
     ap.add_argument("--data", required=True)
     ap.add_argument("--order", required=True)
     ap.add_argument("--n", type=int, required=True)
@@ -75,7 +78,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(args.seed)
 
-    tok = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
+    tok = AutoTokenizer.from_pretrained(args.base, revision=args.base_revision)
     order, rows, truncated = build_examples(args, tok)
     print(f"{len(rows)} examples ({truncated} skipped as too long) from {args.data}")
 
@@ -83,7 +86,7 @@ def main():
 
     ds = Dataset.from_list(rows).shuffle(seed=args.seed)
     model = AutoModelForCausalLM.from_pretrained(
-        BASE, revision=BASE_REVISION, torch_dtype=torch.bfloat16,
+        args.base, revision=args.base_revision, torch_dtype=torch.bfloat16,
         quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True))
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
@@ -107,12 +110,12 @@ def main():
 
     del model, trainer
     torch.cuda.empty_cache()
-    base = AutoModelForCausalLM.from_pretrained(BASE, revision=BASE_REVISION, torch_dtype=torch.bfloat16)
+    base = AutoModelForCausalLM.from_pretrained(args.base, revision=args.base_revision, torch_dtype=torch.bfloat16)
     merged = PeftModel.from_pretrained(base, out / "adapter").merge_and_unload()
     merged.save_pretrained(out / "merged", safe_serialization=True)
     tok.save_pretrained(out / "merged")
 
-    log = {"args": vars(args), "base": BASE, "base_revision": BASE_REVISION, "examples": len(rows),
+    log = {"args": vars(args), "base": args.base, "base_revision": args.base_revision, "examples": len(rows),
            "skipped_too_long": truncated, "data_sha256": hashlib.sha256(Path(args.data).read_bytes()).hexdigest(),
            "essay_ids_sha256": hashlib.sha256("\n".join(order).encode()).hexdigest(),
            "train_loss": result.training_loss, "minutes": round(minutes, 1), "steps": result.global_step,
