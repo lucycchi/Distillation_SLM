@@ -1562,3 +1562,26 @@ score mix; essays scored 5 or 6 bring their teacher rewrites, so example counts 
   full 2,943 for the best agreement on real essays, which is the use case.
 - **Groundedness also rises with data** (27% → 48%), though it stays the weakest part of the behavior.
 - The 750 → 1,500 dip on the balanced set (45.0% vs 42.8%) is within noise (intervals about ±7 points).
+
+## 2026-10-30: DPO on top of v3 (first attempt)
+
+[dpo.py](dpo.py) trains a LoRA adapter on the published v3 weights, with v3 itself as the frozen reference (beta 0.1,
+lr 2e-5, one epoch, plus 0.2 × the chosen reply's token loss). Pairs ([data/build_dpo.py](data/build_dpo.py)): 1,393
+essays where the teacher's own filter-pass reply missed the grader by one point (rejected) against the answer-key
+assessment v3 trained on (chosen). No new teacher calls; inputs unchanged. 17 minutes on the RTX 3090. Training
+reward accuracy reached 94-100%.
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa |
+|---|---|---|
+| v3 (published) | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 |
+| v3 + DPO | 44.4% / 92% / 0.85 | 31.3% / 81% / 0.64 |
+
+- **DPO pushed every score toward the ends of the scale.** True 4s on the real mix: 40 of 66 scored 5 (v3: 13). True
+  3s: 34 scored 5. True 2s: 30 scored 1. The balanced set's kappa rose (true 1s 27 of 30) because the ends got right
+  more often, but exact match on real essays fell 20 points.
+- **Cause: the pairs were one-directional at the ends.** The teacher compresses toward the middle, so its off-by-one
+  replies for true 1s are all 2s and for true 5s almost all 4s (305 and 415 pairs, against 108 middle-score pairs
+  pointing both ways). DPO learned "move away from the middle", not "pick the right score".
+- **Decision:** discard this checkpoint. A fix would balance the direction of the rejected score at every true score,
+  or take rejected replies from the student's own off-by-one errors (on-policy), whose direction matches the errors
+  to correct.
