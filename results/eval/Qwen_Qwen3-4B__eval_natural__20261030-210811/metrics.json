@@ -1,0 +1,65 @@
+{
+  "metrics": {
+    "n": 300,
+    "exact": 0.4033333333333333,
+    "exact_ci95": [
+      0.3493812129140722,
+      0.45972985021882334
+    ],
+    "within_one": 0.89,
+    "qwk": 0.43328050713153743,
+    "format_failures": 0,
+    "mean_pred_minus_true": 0.24,
+    "by_true_score": {
+      "1": {
+        "2": 5,
+        "3": 9,
+        "4": 2
+      },
+      "2": {
+        "2": 14,
+        "3": 49,
+        "4": 9
+      },
+      "3": {
+        "2": 10,
+        "3": 71,
+        "4": 32,
+        "5": 5
+      },
+      "4": {
+        "3": 30,
+        "4": 30,
+        "5": 6
+      },
+      "5": {
+        "3": 3,
+        "4": 12,
+        "5": 6
+      },
+      "6": {
+        "3": 2,
+        "4": 3,
+        "5": 2
+      }
+    }
+  },
+  "provenance": {
+    "model": "Qwen/Qwen3-4B",
+    "revision_requested": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "revision_resolved": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "eval_set": "data/essays/eval_natural.jsonl",
+    "eval_set_sha256": "b92a14033939de10389dbf5feea36d38a5d8cf5acb12df5f124657921e73bb00",
+    "n": 300,
+    "limit": null,
+    "eval_code_commit": "4c7d2661098c266646168797cb0ae4a8a24f0414",
+    "system_prompt_sha256": "302c09881ad55175",
+    "decoding": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "enable_thinking": false
+    },
+    "backend": "vllm on local",
+    "time": "2026-10-30T21:08:11"
+  }
+}

@@ -1585,3 +1585,28 @@ reward accuracy reached 94-100%.
 - **Decision:** discard this checkpoint. A fix would balance the direction of the rejected score at every true score,
   or take rejected replies from the student's own off-by-one errors (on-policy), whose direction matches the errors
   to correct.
+
+## 2026-10-30: a bigger student, Qwen3-4B on v3's data
+
+Same data and settings as v3; only the student changed (Qwen3-4B at `1cfa9a72`, batch 2 × accumulation 8 for the
+same effective batch of 16). 93 minutes on the RTX 3090.
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Judge: grounded / consistent |
+|---|---|---|---|
+| Qwen3-1.7B base | 21.1% / 67% / 0.41 | 30.0% / 74% / 0.26 | 81% / 95% |
+| Qwen3-4B base | 27.8% / 74% / 0.51 | 40.3% / 89% / 0.43 | not run |
+| v3 (1.7B, published) | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | 48% / 98% |
+| v3 data on 4B | 49.4% / 94% / 0.86 | 41.3% / 96% / 0.75 | 79% / 97% |
+
+- **Scoring: no gain from 2.4× the parameters.** Kappa ties on the real mix (0.75) and is higher on the balanced
+  set (0.86), but exact match on real essays fell 10 points: true 4s scored 5 (33 of 66) and true 3s scored 2 (38 of
+  118). The 4B ranks essays as well or better, but lands on the neighbouring score as often as the 1.7B.
+- **Assessments: much more faithful.** 79% grounded in the essay against 48% for the 1.7B, nearly the base model's
+  81%. The larger model keeps its ability to describe the essay accurately while learning the scale; the 1.7B traded
+  it away.
+- **What it says about the limit:** model capacity is not what holds exact match at about 51%. Every change so far
+  (more explanation text, a different mix, DPO, a bigger student) moves errors between neighbouring scores without
+  reducing them. The remaining candidates are the amount of graded data (the v3 curve was still rising) and the noise
+  in single human grades at adjacent scores.
+- **Decision:** v3 (1.7B) stays the submitted model: it is the best on the real mix, which is the use case, and it
+  is 2.4× cheaper to run. The 4B result goes in the Brainlift as the capacity test and as the fix for faithfulness.
