@@ -1,0 +1,19 @@
+910 rewrites to write with claude-sonnet-5-5
+[100/910]
+[200/910]
+[300/910]
+[400/910]
+[500/910]
+[600/910]
+[700/910]
+[800/910]
+[900/910]
+# Teacher rewrite stats
+
+| Score | Kept / tried |
+|---|---|
+| 5 | 689 / 692 |
+| 6 | 209 / 218 |
+
+Base examples: 2943; rewrites kept: 898; total: 3841
+Rejections: scored 5 6, scored 4 3, length (7 sentences, 86 words) 1, length (7 sentences, 115 words) 1, mentions the given score 1

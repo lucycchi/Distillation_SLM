@@ -1,6 +1,7 @@
 """QLoRA fine-tuning of Qwen3-1.7B on essay-scoring examples. Runs on the GPU pod (see scripts/pod_setup.sh).
 
   python train.py --data data/distill/v1/train.jsonl --order data/distill/v1/sample.txt --n 1500 --out /workspace/ckpt/v1-1500
+  python train.py --data data/distill/v2/train.jsonl --order data/distill/v2/order.txt --n 3000 --repeat 5:2,6:3 --out ...
   python train.py --data data/distill/control/train.jsonl --order data/distill/v1/sample.txt --n 1500 --out ...
 
 --data is JSONL with essay_id, score and target (the reply the student should write, ending in "Score: N"); essay texts
@@ -35,14 +36,17 @@ def load_jsonl(path):
 
 def build_examples(args, tok):
     essays = {r["essay_id"]: r["full_text"] for r in load_jsonl(ROOT / "data" / "essays" / "train_pool.jsonl")}
-    by_id = {r["essay_id"]: r for r in load_jsonl(args.data)}
+    by_id = {}
+    for r in load_jsonl(args.data):  # an essay may have several targets (teacher rewrites); all are used
+        by_id.setdefault(r["essay_id"], []).append(r)
     order = [i for i in Path(args.order).read_text().split() if i in by_id][: args.n]
+    repeat = {int(k): int(v) for k, v in (kv.split(":") for kv in args.repeat.split(","))} if args.repeat else {}
     rows, truncated = [], 0
-    for eid in order:
+    for eid, ex in [(e, x) for e in order for x in by_id[e] for _ in range(repeat.get(x["score"], 1))]:
         prompt = tok.apply_chat_template(scoring.messages(essays[eid]), tokenize=False, add_generation_prompt=True,
                                          enable_thinking=False)
         p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-        c_ids = tok(by_id[eid]["target"] + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
+        c_ids = tok(ex["target"] + "<|im_end|>\n", add_special_tokens=False)["input_ids"]
         if len(p_ids) + len(c_ids) > args.max_len:
             truncated += 1
             continue
@@ -57,6 +61,7 @@ def main():
     ap.add_argument("--order", required=True)
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--repeat", help='times to include each example by true score, e.g. "5:2,6:3" (default once)')
     ap.add_argument("--epochs", type=float, default=2)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--rank", type=int, default=16)

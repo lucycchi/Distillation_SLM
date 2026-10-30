@@ -18,6 +18,7 @@ Writes data/distill/<name>/:
   stats.md             keep and reject counts by score and pass
 
   uv run data/distill.py --name v1 --workers 12                 # resumes if interrupted
+  uv run data/distill.py --name v2add --exclude-from v1 --seed 1030 --targets 1:200,2:250,3:250,4:300,5:450,6:50
   uv run data/distill.py --name v1 --stats                       # only rewrite stats.md
 """
 
@@ -95,10 +96,10 @@ def load_jsonl(path):
     return [json.loads(l) for l in open(path) if l.strip()]
 
 
-def sample(pool):
-    rng = random.Random(SEED)
+def sample(pool, targets=TARGETS, seed=SEED):
+    rng = random.Random(seed)
     picked = []
-    for s, n in TARGETS.items():
+    for s, n in targets.items():
         rows = sorted((r for r in pool if r["score"] == s), key=lambda r: r["essay_id"])
         picked += rng.sample(rows, min(n, len(rows)))
     rng.shuffle(picked)
@@ -131,6 +132,9 @@ def main():
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--limit", type=int, help="first N sampled essays only (smoke runs)")
+    ap.add_argument("--targets", help='essays per score, e.g. "1:200,5:450"; default is the v1 mix')
+    ap.add_argument("--exclude-from", help="earlier batch name whose sampled essays are left out")
+    ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--stats", action="store_true")
     args = ap.parse_args()
 
@@ -144,7 +148,12 @@ def main():
 
     backend = screen.ClaudeCodeBackend()
     pool = load_jsonl(ROOT / "data" / "essays" / "train_pool.jsonl")
-    picked = sample(pool)
+    if args.exclude_from:
+        used = set((ROOT / "data" / "distill" / args.exclude_from / "sample.txt").read_text().split())
+        pool = [r for r in pool if r["essay_id"] not in used]
+    targets = ({int(k): int(v) for k, v in (kv.split(":") for kv in args.targets.split(","))}
+               if args.targets else TARGETS)
+    picked = sample(pool, targets, args.seed)
     (out / "sample.txt").write_text("".join(r["essay_id"] + "\n" for r in picked))
     picked = picked[: args.limit]
     system = teacher_system(load_jsonl(ROOT / "data" / "essays" / "anchors.jsonl"))

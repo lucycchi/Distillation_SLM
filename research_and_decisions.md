@@ -1364,3 +1364,89 @@ Same QLoRA settings as the control (rank 16, 2 epochs, learning rate 2e-4); targ
 - **Data efficiency, first two points:** 400 examples give kappa 0.53 on `eval_strat`; 1,488 give 0.80.
 
 Results: `results/eval/_workspace_ckpt_v1-*`, training logs `results/train-v1-*.json`.
+
+### Research: v2 data fix for the top-end compression
+
+**Failure diagnosed in v1:** true 5s and 6s scored a point low (v1 1,488: 14 of 30 true 5s scored 4, 21 of 30 true
+6s scored 5); the training data had 246 score-5 and 94 score-6 examples.
+
+**Data change (v2):** a second teacher batch of 1,468 new essays weighted toward 5s (1: 200, 2-3: 250, 4: 300, 5: 450,
+6: the last 18 in the pool), same Sonnet pipeline: 1,455 kept (filter pass 740, answer-key pass 715; Sonnet matched 0 of
+18 true 6s and 38% of true 5s on its own). Combined with v1: 2,943 examples. Two runs, same training settings:
+
+- `v2all`: all 2,943 examples once (the same recipe as v1 with more data).
+- `v2rep`: the same examples with score-5 examples included twice and score-6 examples three times (3,853 rows).
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | `ablation30` exact / kappa |
+|---|---|---|---|
+| Distilled v1, 1,488 | 39.4% / 87% / 0.80 | 45.7% / 93% / 0.67 | 16/30 / 0.82 |
+| v2all, 2,943 | 41.7% / 86% / 0.74 | 44.7% / 95% / 0.68 | 14/30 / 0.78 |
+| **v2rep, 2,943 (5s x2, 6s x3)** | **50.6% / 91% / 0.80** | **46.7% / 94% / 0.73** | **19/30 / 0.86** |
+| Best frontier prompt | not run | not run | 17/30 / 0.68-0.76 |
+
+- **The rebalancing is the fix, not the extra data.** More data alone (v2all) barely moves exact match; repeating the
+  top-score examples lifts `eval_strat` from 39% to 51%, and true 5s scored correctly from 10 to 20 of 30.
+- **On the ablation essays the tuned 1.7B model now beats the best frontier prompt:** 19 vs 17 of 30 exact, kappa 0.86
+  vs 0.68-0.76.
+- **Still unsolved:** true 6s (2 of 30; 27 scored 5). Only 109 score-6 examples exist in the whole training pool.
+- **Cost on real-mix essays:** v2rep overscores some true 3s (30 of 118 scored 4, 13 scored 5), so `eval_natural`
+  exact stays near v1 (46.7%) and near word count (about 47%), although kappa is the best yet (0.73 vs 0.67).
+
+Data-efficiency points so far (same recipe): 400 examples kappa 0.53, 1,488 kappa 0.80, 2,943 kappa 0.74 on
+`eval_strat`; with rebalancing, 2,943 kappa 0.80 and 51% exact.
+
+### Research: published checkpoint, and the frontier prompt on the full eval set
+
+- **Public checkpoint:** the v2 rebalanced model is at `lucycccc/qwen3-1.7b-essay-scorer`, commit
+  `77749e65622cb6ab3ae1daa397c4cf7671620983` (merged bf16 weights, the LoRA adapter under `adapter/`, model card
+  [release/MODEL_CARD.md](release/MODEL_CARD.md), CC BY-NC 4.0 like the training essays). The PRD requires a public
+  repo and a pinned commit.
+- **One-command eval against the public repo** (`eval.py --model lucycccc/qwen3-1.7b-essay-scorer --revision 77749e65
+  --eval-set data/essays/eval_strat.jsonl`, fresh model download): 52.2% exact, 91.1% within one, kappa 0.807. The
+  local copy of the same weights scored 50.6%: 3 of 180 essays differ between runs. vLLM greedy decoding is not
+  bit-exact across runs, so reruns reproduce within a couple of points.
+- **Best frontier prompt on all 180 `eval_strat` essays** (Claude Opus 5.5, calibration-facts prompt,
+  [screen/frontier_eval.py](screen/frontier_eval.py)): **48.9% exact (95% CI 42-56%), 92.2% within one, kappa 0.818.**
+  It still pulls toward the middle: 17 of 30 true 1s scored 2, 18 of 30 true 5s scored 4, 4 of 30 true 6s right.
+
+| On all 180 `eval_strat` essays | Exact | Within one | Kappa |
+|---|---|---|---|
+| Base Qwen3-1.7B | 21.1% | 67.2% | 0.41 |
+| Opus 5.5, best prompt | 48.9% | 92.2% | 0.82 |
+| Tuned v2 rebalanced (local / public rerun) | 50.6% / 52.2% | 90.6% / 91.1% | 0.80 / 0.81 |
+
+The 19 vs 17 of 30 lead on the ablation essays was within noise. On the full set the tuned 1.7B model **ties** the
+best frontier prompt (intervals overlap almost entirely): it is better at the bottom (18 of 30 true 1s right vs 7)
+and on true 5s (20 vs 12), worse on true 6s (2 vs 4). The ceiling itself stands: the best frontier prompt is 49% on
+180 essays.
+
+### Research: v3 (varied teacher rewrites) and the frontier prompt on the real score mix
+
+**v3 data change:** instead of repeating score-5 and score-6 examples, the teacher (Sonnet, answer key given) wrote
+one extra assessment for each score-5 essay and two for each score-6 essay, each from a different angle and saying
+why the essay is not one point lower ([data/augment.py](data/augment.py); a 110-word limit was added after the first
+25 rewrites ran long). 898 of 910 kept; 3,841 examples in total, no repeats. Trained 21 minutes.
+
+**Decision:** v3 is the submitted model. Public at `lucycccc/qwen3-1.7b-essay-scorer`: weights at commit
+`a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e`, model card corrected at `3318d73c948428159c2e0adf653ce12ca231a70f` (the
+v2 weights stay at `77749e65`).
+
+| Model | `eval_strat` (180) exact / within one / kappa | `eval_natural` (300) exact / within one / kappa |
+|---|---|---|
+| Base Qwen3-1.7B | 21.1% / 67% / 0.41 | 30.0% / 74% / 0.26 |
+| v2 rebalanced | 50.6% / 91% / 0.80 | 46.7% / 94% / 0.73 |
+| v3 local | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 |
+| v3 public rerun (one-command eval) | 50.6% / 91% / 0.79 | 51.0% / 96% / 0.72 |
+| **Opus 5.5, best prompt** | **48.9% / 92% / 0.82** | **64.3% / 99% / 0.80** |
+| Word count only | not run | about 47% / 94% / 0.67 |
+
+- **On the balanced set the tuned model ties Opus; on the real score mix it trails by 13 points.** Opus is much
+  better on the common middle scores (true 3s: 86 of 118 right vs 60; true 2s: 53 of 72 vs 36), and the real mix is
+  mostly 2-4.
+- **Likely cause, for the next data change:** every training set oversampled the extreme scores (v1 drew 250 1s and
+  250 5s but only 300 of each middle score, v2 added 450 5s, v3 added rewrites of the top), while the Opus prompt states
+  the real score distribution. The student never learned that middle scores are the common case, so it pushes true
+  2s down to 1 and true 3s up to 4. A v4 trained closer to the real score mix, keeping the rewrites for the top, is
+  the natural next experiment.
+- **The prompt ceiling still holds:** the best frontier prompt is 49% on the balanced set and 64% on the real mix,
+  both far below 90%. The true 6s remain unsolved for every model (Opus 4 of 30 on `eval_strat`, v3 3 of 30).

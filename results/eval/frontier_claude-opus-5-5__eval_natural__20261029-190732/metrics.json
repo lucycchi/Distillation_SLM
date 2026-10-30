@@ -1,0 +1,57 @@
+{
+  "metrics": {
+    "n": 300,
+    "exact": 0.6433333333333333,
+    "exact_ci95": [
+      0.5876287210234448,
+      0.6954134957105377
+    ],
+    "within_one": 0.99,
+    "qwk": 0.8023288838398183,
+    "format_failures": 0,
+    "mean_pred_minus_true": -0.06,
+    "by_true_score": {
+      "1": {
+        "1": 3,
+        "2": 12,
+        "3": 1
+      },
+      "2": {
+        "1": 2,
+        "2": 53,
+        "3": 17
+      },
+      "3": {
+        "2": 19,
+        "3": 86,
+        "4": 13
+      },
+      "4": {
+        "3": 21,
+        "4": 43,
+        "5": 2
+      },
+      "5": {
+        "3": 1,
+        "4": 13,
+        "5": 7
+      },
+      "6": {
+        "4": 1,
+        "5": 5,
+        "6": 1
+      }
+    }
+  },
+  "provenance": {
+    "model": "claude-opus-5-5",
+    "prompt": "essay-calib (screen/screen_kaggle.py)",
+    "effort": "medium",
+    "backend": "claude-code",
+    "eval_set": "data/essays/eval_natural.jsonl",
+    "eval_set_sha256": "b92a14033939de10389dbf5feea36d38a5d8cf5acb12df5f124657921e73bb00",
+    "n": 300,
+    "system_prompt_sha256": "9e2581d31f70cfab",
+    "time": "2026-10-29T19:07:32"
+  }
+}
