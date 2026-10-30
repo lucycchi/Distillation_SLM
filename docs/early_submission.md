@@ -36,8 +36,9 @@ Exact match with the grader (within one point, quadratic weighted kappa):
 
 LLM judge on `eval_strat` (share of assessments): base 81% grounded and 95% consistent; tuned 48% grounded and 98%
 consistent. The tuned model's assessments are less accurate about the essay: 44 of its 93 ungrounded assessments
-misstate the essay's length (for example "about 150 words" for 203), a habit copied from the teacher. This is the
-next failure to fix with a data change.
+misstate the essay's length (for example "about 150 words" for 203). The teacher's own counts are accurate (3% off
+by more than 25%); the student copied the habit of stating a count but cannot count words. This is the next failure
+to fix with a data change: remove numeric word counts from the training targets.
 
 Reproduce a row (on a GPU machine set up with [scripts/pod_setup.sh](../scripts/pod_setup.sh), after
 `uv run data/build_splits.py` rebuilds the eval sets):

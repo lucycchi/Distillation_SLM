@@ -71,8 +71,9 @@ Points to make:
   training pool.
 - **Did not hold for the written assessment:** an LLM judge (Gemini 3.8 Flash) found the tuned model's assessments
   grounded in the essay only 48% of the time, against 81% for the base model; 44 of the 93 failures misstate the
-  essay's length, a habit copied from the teacher. The score improved while the explanation got less faithful, so
-  the next data change should fix the teacher's length claims.
+  essay's length. The teacher's counts were accurate (3% off by more than 25%); the student learned to state a count
+  but cannot count words. The score improved while the explanation got less faithful, so the next data change
+  removes numeric word counts from the training targets.
 - **To fill:** the staff held-out set result.
 
 ## 5. Minimum viable dataset size

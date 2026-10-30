@@ -133,7 +133,7 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--limit", type=int, help="first N sampled essays only (smoke runs)")
     ap.add_argument("--targets", help='essays per score, e.g. "1:200,5:450"; default is the v1 mix')
-    ap.add_argument("--exclude-from", help="earlier batch name whose sampled essays are left out")
+    ap.add_argument("--exclude-from", help="earlier batch names (comma-separated) whose sampled essays are left out")
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--stats", action="store_true")
     args = ap.parse_args()
@@ -149,7 +149,8 @@ def main():
     backend = screen.ClaudeCodeBackend()
     pool = load_jsonl(ROOT / "data" / "essays" / "train_pool.jsonl")
     if args.exclude_from:
-        used = set((ROOT / "data" / "distill" / args.exclude_from / "sample.txt").read_text().split())
+        used = {i for name in args.exclude_from.split(",")
+                for i in (ROOT / "data" / "distill" / name / "sample.txt").read_text().split()}
         pool = [r for r in pool if r["essay_id"] not in used]
     targets = ({int(k): int(v) for k, v in (kv.split(":") for kv in args.targets.split(","))}
                if args.targets else TARGETS)

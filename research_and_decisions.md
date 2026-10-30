@@ -1463,12 +1463,56 @@ v2 weights stay at `77749e65`).
   | Tuned v3 (public `a51fca5e`) | 48.3% | 97.8% |
 
   The tuned model's assessments are less faithful: 44 of its 93 ungrounded ones misstate the essay's length by more
-  than 25% (for example "about 150 words" for 203), copied from the teacher's habit of estimating length; others
-  misstate details (a correctly spelled word called an error, a mention called a counterargument). Next data
-  change: give the teacher the true word count, or strip length claims from the targets.
+  than 25% (for example "about 150 words" for 203); others misstate details (a correctly spelled word called an
+  error, a mention called a counterargument). Correction, checked afterwards: the teacher's word counts are accurate
+  (1,909 of 3,841 targets state one; 3% are off by more than 25%). The student copied the habit of stating a count
+  but cannot count words itself. Next data change: remove numeric word counts from the targets.
 - **Demo video** (`release/demo/demo_video.mp4`, 3:40): five title slides plus a terminal recording of
   [demo.py](demo.py), narrated with the user's own cloned ElevenLabs voice. Built by
   [release/demo/build_video.py](release/demo/build_video.py); narration matches the recorded run (tuned exact on 4 of
   6 sample essays, base on 2). The live grader-supplied prompt is still needed for the final video.
 - **Package:** [docs/early_submission.md](docs/early_submission.md) maps each PRD early-submission item to its file;
   [README.md](README.md) is the entry point.
+
+### Research: v4 (score mix toward real, no numeric word counts) and its data-efficiency curve
+
+**v4 data** ([data/build_v4.py](data/build_v4.py)): one assessment per essay, scores weighted by the square root of
+their real share (1: 360, 2: 720, 3: 810, 4: 660, 5: 330, 6: all 109; v3 was 36% score 5), with 520 new middle-score
+teacher essays (`data/distill/v4add/`, 519 kept). Every target that stated a word count (1,951 of 2,989) was rewritten
+by Sonnet to describe length in words, given the essay's true length band; all passed the checks (no count left,
+score unchanged). Trained on a community RTX 4090 ($0.34/hour), at four nested sizes from one interleaved order. The
+pod lost its network for about 10 minutes mid-run; training continued and finished.
+
+| v4 examples | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa |
+|---|---|---|
+| 375 | 29.4% / 64% / 0.44 | 37.3% / 85% / 0.40 |
+| 750 | 34.4% / 71% / 0.65 | 39.3% / 88% / 0.53 |
+| 1,500 | 35.6% / 82% / 0.74 | 49.7% / 94% / 0.68 |
+| 2,989 | 36.7% / 83% / 0.73 | 47.3% / 94% / 0.66 |
+| v3 (published), for reference | 50.6% / 91% / 0.79 | 51.0% / 96% / 0.72 |
+
+- **v4 is worse than v3 on both sets.** The middle improved (true 3s on the real mix: 75 of 118 right vs 60), but the
+  top-end compression returned (true 5s scored 4: 21 of 30) and true 4s slid to 3.
+- **The curve plateaus at about 1,500 examples:** steep gains to 1,500, nothing from doubling to 2,989, on both
+  sets; within-one reaches 82-94% at 1,500.
+- **Hypothesis for the drop:** removing the word counts. Length is the strongest single signal of the grader's score
+  (correlation 0.81), and an approximate count written before the score may work as a reasoning step even when it is
+  off. Test queued: the same v4 mix with the original targets restored (`data/distill/v4counts/`).
+
+**Test of the hypothesis: v4 mix with the original word-count targets restored** (`data/distill/v4counts/`, 2,989
+examples, same order):
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa |
+|---|---|---|
+| v3 (published): 36% score-5 mix, counts kept | 50.6% / 91% / 0.79 | 51.0% / 96% / 0.72 |
+| v4 mix, counts kept | 41.1% / 81% / 0.73 | 51.3% / 95% / 0.67 |
+| v4 mix, counts removed (v4) | 36.7% / 83% / 0.73 | 47.3% / 94% / 0.66 |
+
+- **Removing the word counts cost about 4 points on both sets.** Consistent with the counts working as a reasoning
+  step, but within noise at these sample sizes.
+- **The mix change cost about 10 points on the balanced set and gained nothing on the real mix** (51.3% vs v3's
+  51.0%). The earlier explanation for the gap to Opus on real essays (training oversampled the extremes) is wrong:
+  more middle-score data shifted errors between 3s and 4s without raising the total. Opus separates neighbouring
+  middle scores better than the student learns from about 3,000 examples.
+- **Decision:** v3 stays the submitted model. Next: run the final data-efficiency curve on the v3 recipe, and fix
+  assessment faithfulness by giving the teacher the true word count rather than removing counts.
