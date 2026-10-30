@@ -1,0 +1,200 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow", "httpx"]
+# ///
+"""Build the narrated demo video: three title slides plus the recorded terminal demo (demo.cast), narrated with the
+ElevenLabs voice in .env (ELEVENLAB_API_KEY, ELEVENLAB_VOICE_ID). Needs agg and ffmpeg.
+
+  uv run release/demo/build_video.py          # writes release/demo/demo_video.mp4
+"""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import httpx
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+W, H, FPS = 1920, 1080, 30
+BG, FG, ACCENT, DIM = (18, 20, 26), (235, 236, 240), (110, 200, 140), (150, 155, 170)
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+
+SLIDES = {
+    "intro": ("Scoring student essays like trained graders",
+              ["Qwen3-1.7B, fine-tuned with QLoRA on Claude-written assessments",
+               "Input: a US grade 6-12 student essay",
+               "Output: a short assessment, then  Score: N  (1-6)",
+               "Pass: N equals the trained grader's score, exactly",
+               "Who pays: test vendors and ed tech, at volume, privately (FERPA), cheaply"]),
+    "ceiling": ("The prompt ceiling",
+                ["5 frontier models, 3 families, 4 prompting strategies, the same 30 essays",
+                 "",
+                 "Best prompt (calibration facts):  Opus 5.5  57%   GPT-6 Sol  57%",
+                 "Other models, best of their prompts:  Sonnet 40%  Gemini Flash 43%  Terra 37%",
+                 "Opus, best prompt, all 180 balanced essays:  49%",
+                 "",
+                 "Failure that survives every prompt: scores collapse toward the middle"]),
+    "method": ("How the training data was made",
+               ["Teacher: Claude Sonnet 5.5 with the calibration prompt",
+                "Filter pass: keep an assessment only if its score matches the grader's",
+                "Answer-key pass: for misses, the teacher explains the grader's score",
+                "",
+                "Control, bare scores only (1,500)          28%   never said 1, 5 or 6",
+                "v1  teacher assessments (1,488)            39%",
+                "v2  rebalanced toward 5s and 6s (2,943)    51%   top scores fixed",
+                "v3  varied rewrites for 5s and 6s (3,841)  51%   real mix 47% -> 51%"]),
+    "verify": ("Reproduce it",
+               ["Model: huggingface.co/lucycccc/qwen3-1.7b-essay-scorer   commit a51fca5e",
+                "",
+                "  python eval.py --model lucycccc/qwen3-1.7b-essay-scorer \\",
+                "      --revision a51fca5e --eval-set data/essays/eval_strat.jsonl",
+                "",
+                "Per-essay predictions and LLM-judge transcripts: results/eval/",
+                "Live base-vs-tuned on any essay:  python demo.py --paste"]),
+    "results": ("Results: exact match with the grader",
+                ["                          Balanced (180)    Real mix (300)",
+                 "Base Qwen3-1.7B                21%               30%",
+                 "Tuned 1.7B (published v3)      51%               51%",
+                 "Claude Opus 5.5, best prompt   49%               64%",
+                 "",
+                 "What moved it: teacher assessments, not bare scores; then rebalancing",
+                 "and varied rewrites for the top scores",
+                 "Next: train closer to the real score mix; true 6s are still missed"]),
+}
+
+# Narration. Terminal clips carry the second at which they start in the recording, matching demo.cast.
+NARRATION = [
+    ("slide", "intro", "This project fine-tunes a one point seven billion parameter model to score student essays the "
+     "way trained human graders do. Given an essay from grades six to twelve, the model writes a short assessment and "
+     "a score from one to six, and it passes only when that score matches the grader's exactly. Test vendors and ed "
+     "tech companies need this at scale, privately, and cheaply."),
+    ("slide", "ceiling", "First, the prompt ceiling. I tested five frontier models from three families with zero-shot, "
+     "few-shot, structured and calibration prompts on the same thirty essays. The best prompt reached fifty-seven "
+     "percent, and forty-nine percent on the full set of a hundred and eighty essays. The failure that survives every "
+     "prompt is that scores collapse toward the middle. Frontier models grade like a critical adult, not like a "
+     "teacher grading teenagers."),
+    ("slide", "method", "The training data comes from a teacher that cannot do the task on its own. Claude Sonnet "
+     "scores each training essay with the calibration prompt, and code keeps its assessment only when the score "
+     "matches the grader's. For the essays it misses, the teacher is given the grader's score and explains it. A "
+     "control trained on bare scores never used a one, five or six; the teacher's assessments taught the whole "
+     "scale. Version one scored top essays a point low, so version two rebalanced the data toward fives and sixes, "
+     "lifting exact match from thirty-nine to fifty-one percent. Version three replaced repeated examples with "
+     "varied rewrites, which improved the real score mix."),
+    ("term", 0.8, "Here are the base model and my tuned model on one essay per score. The graders gave this first "
+     "one a one. The base model says three. The tuned model says two, one point off."),
+    ("term", 14.2, "A true two. The base model says three; the tuned model gets it exactly."),
+    ("term", 24.5, "A true three. The base model says two; the tuned model is exact again."),
+    ("term", 34.6, "A true four. Both models get this one."),
+    ("term", 44.8, "A true five. Both are exact this time."),
+    ("term", 55.0, "And a true six. Neither gets it: the tuned model says five, the base model four. Sixes are the "
+     "weakest spot."),
+    ("term", 64.8, "In the summary, the tuned model is exact on four of six, the base model on two. Next, an essay "
+     "from the real-mix set that the graders scored a one. The base model calls it a four. The tuned model says two: "
+     "still a point high, but much closer."),
+    ("slide", "results", "Across the full eval sets, the tuned model goes from twenty-one to fifty-one percent exact on "
+     "the balanced set, tying Claude Opus with its best prompt, and from thirty to fifty-one percent on the real score "
+     "mix, where Opus still leads at sixty-four. What moved it were teacher-written assessments instead of bare "
+     "scores, then rebalancing and varied rewrites for the top scores. Next, I'll train closer to the real score mix "
+     "and work on true sixes."),
+    ("slide", "verify", "Everything is reproducible. The tuned model is public on Hugging Face, pinned to a commit, "
+     "and one eval command regenerates the results with a prediction for every essay, plus the judge's reasoning. "
+     "For a live comparison, demo dot py takes any pasted essay and scores it with both models side by side."),
+]
+
+
+def env(name):
+    for line in (ROOT / ".env").read_text().splitlines():
+        if line.startswith(name + "="):
+            return line.split("=", 1)[1].strip().strip("'\"")
+    sys.exit(f"{name} missing from .env")
+
+
+def tts(text, path):
+    if path.exists():
+        return
+    r = httpx.post(f"https://api.elevenlabs.io/v1/text-to-speech/{env('ELEVENLAB_VOICE_ID')}",
+                   headers={"xi-api-key": env("ELEVENLAB_API_KEY")}, timeout=120,
+                   json={"text": text, "model_id": "eleven_multilingual_v2"})
+    r.raise_for_status()
+    path.write_bytes(r.content)
+
+
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(json.loads(out)["format"]["duration"])
+
+
+def slide(key, path):
+    title, lines = SLIDES[key]
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    d.text((140, 150), title, font=ImageFont.truetype(BOLD, 64), fill=FG)
+    d.rectangle((140, 250, 340, 256), fill=ACCENT)
+    y = 330
+    for line in lines:
+        font = ImageFont.truetype(MONO if line.startswith(" ") or "%" in line else FONT, 38)
+        d.text((140, y), line, font=font, fill=DIM if not line else FG)
+        y += 64
+    img.save(path)
+
+
+def run(*cmd):
+    subprocess.run([str(c) for c in cmd], check=True, capture_output=True)
+
+
+def main():
+    build = HERE / "build"
+    build.mkdir(exist_ok=True)
+    clips = []
+    for i, (kind, where, text) in enumerate(NARRATION):
+        audio = build / f"n_{hashlib.sha1(text.encode()).hexdigest()[:12]}.mp3"  # cached by text, not position
+        tts(text, audio)
+        clips.append((kind, where, audio, duration(audio)))
+        print(f"narration {i}: {kind} {where} {clips[-1][3]:.1f}s", file=sys.stderr)
+
+    parts = []
+    # Slides: still image for the length of the narration plus a short pause.
+    for kind, key, audio, dur in [c for c in clips if c[0] == "slide"]:
+        png, mp4 = build / f"slide_{key}.png", build / f"slide_{key}.mp4"
+        slide(key, png)
+        run("ffmpeg", "-y", "-loop", "1", "-i", png, "-i", audio, "-af", "apad=pad_dur=0.8", "-t", dur + 0.8,
+            "-r", FPS, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "2", mp4)
+        parts.append((key, mp4))
+
+    # Terminal: render the recording, pad it to 16:9, and lay the narration clips at their start times.
+    gif, term_v = build / "terminal.gif", build / "terminal_video.mp4"
+    run("agg", "--font-size", "22", "--theme", "monokai", HERE / "demo.cast", gif)
+    term = [c for c in clips if c[0] == "term"]
+    end = max(at + dur for _, at, _, dur in term) + 1.0
+    run("ffmpeg", "-y", "-i", gif, "-vf",
+        f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x121418,"
+        f"fps={FPS},tpad=stop_mode=clone:stop_duration=30", "-t", end, "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        term_v)
+    inputs, filters = ["-i", term_v], []
+    for j, (_, at, audio, _) in enumerate(term, 1):
+        inputs += ["-i", audio]
+        filters.append(f"[{j}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}:all=1[a{j}]")
+    mix = "".join(f"[a{j}]" for j in range(1, len(term) + 1))
+    filters.append(f"{mix}amix=inputs={len(term)}:normalize=0,apad[aout]")
+    term_mp4 = build / "terminal.mp4"
+    run("ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]", "-t", end,
+        "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", term_mp4)
+
+    p = dict(parts)
+    order = [p["intro"], p["ceiling"], p["method"], term_mp4, p["results"], p["verify"]]
+    (build / "concat.txt").write_text("".join(f"file '{p}'\n" for p in order))
+    out = HERE / "demo_video.mp4"
+    run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", build / "concat.txt", "-c:v", "libx264", "-pix_fmt",
+        "yuv420p", "-r", FPS, "-c:a", "aac", "-ar", "44100", "-ac", "2", out)
+    print(f"{out}  {duration(out):.0f}s", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

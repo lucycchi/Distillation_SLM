@@ -1,0 +1,44 @@
+# Distilling grader calibration into a 1.7B essay scorer
+
+A Qwen3-1.7B model fine-tuned with QLoRA to score US grade 6-12 student essays on the 1-6 holistic scale the way
+trained human graders do. The training data is written by a Claude teacher that cannot do the task reliably on its
+own; code keeps only teacher assessments that land on the grader's score, and the grader's score serves as an answer
+key for the rest.
+
+- **Behavior spec:** [BEHAVIOR_SPEC.md](BEHAVIOR_SPEC.md)
+- **Prompt-ceiling ablation:** [docs/prompt_ceiling_ablation.md](docs/prompt_ceiling_ablation.md)
+- **Early submission checklist, results and dataset shape:** [docs/early_submission.md](docs/early_submission.md)
+- **Every experiment and decision, dated:** [research_and_decisions.md](research_and_decisions.md)
+- **Model:** [lucycccc/qwen3-1.7b-essay-scorer](https://huggingface.co/lucycccc/qwen3-1.7b-essay-scorer), commit
+  `a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e`
+
+| Exact match with the grader | 180 essays, 30 per score | 300 essays, real score mix |
+|---|---|---|
+| Base Qwen3-1.7B | 21% | 30% |
+| Tuned (this project) | 51% | 51% |
+| Claude Opus 5.5, best prompt | 49% | 64% |
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| [data/build_splits.py](data/build_splits.py) | Downloads the essays (pinned Hugging Face revision, checksum checked) and rebuilds the frozen splits; only essay IDs are committed |
+| [data/distill.py](data/distill.py), [data/augment.py](data/augment.py) | Teacher data: filter pass, answer-key pass, varied rewrites for rare scores |
+| [train.py](train.py) | QLoRA training (PEFT, bitsandbytes) |
+| [eval.py](eval.py), [scoring.py](scoring.py) | One-command eval: `eval.py --model <hf-repo-id> --eval-set <path>` |
+| [judge.py](judge.py) | LLM judge over an eval run (assessment grounded and consistent) |
+| [demo.py](demo.py) | Base vs tuned side by side on any essay |
+| [screen/](screen/) | Prompt-ceiling screens and ablations for every behavior considered |
+| [scripts/pod_setup.sh](scripts/pod_setup.sh) | GPU machine setup (vLLM 0.11.0, transformers 4.57.1) |
+
+## Reproduce
+
+```
+uv run data/build_splits.py                       # essays and frozen splits
+bash scripts/pod_setup.sh                         # on a GPU machine
+python eval.py --on local --model lucycccc/qwen3-1.7b-essay-scorer \
+  --revision a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e --eval-set data/essays/eval_strat.jsonl
+```
+
+Data: Learning Agency Lab Automated Essay Scoring 2.0 (PERSUADE corpus), CC BY-NC 4.0. The model and the training
+targets are released under the same non-commercial license.

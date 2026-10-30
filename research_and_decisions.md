@@ -1450,3 +1450,25 @@ v2 weights stay at `77749e65`).
   the natural next experiment.
 - **The prompt ceiling still holds:** the best frontier prompt is 49% on the balanced set and 64% on the real mix,
   both far below 90%. The true 6s remain unsolved for every model (Opus 4 of 30 on `eval_strat`, v3 3 of 30).
+
+### Research: LLM judge, demo video and early-submission package
+
+- **LLM judge** ([judge.py](judge.py), Gemini 3.8 Flash via OpenRouter, a different family from the Claude teacher)
+  on the 180 `eval_strat` predictions: is every factual claim in the assessment true of the essay (grounded), and
+  does the score follow from the assessment (consistent)?
+
+  | Model | Grounded | Consistent |
+  |---|---|---|
+  | Base Qwen3-1.7B | 81.1% | 95.0% |
+  | Tuned v3 (public `a51fca5e`) | 48.3% | 97.8% |
+
+  The tuned model's assessments are less faithful: 44 of its 93 ungrounded ones misstate the essay's length by more
+  than 25% (for example "about 150 words" for 203), copied from the teacher's habit of estimating length; others
+  misstate details (a correctly spelled word called an error, a mention called a counterargument). Next data
+  change: give the teacher the true word count, or strip length claims from the targets.
+- **Demo video** (`release/demo/demo_video.mp4`, 3:40): five title slides plus a terminal recording of
+  [demo.py](demo.py), narrated with the user's own cloned ElevenLabs voice. Built by
+  [release/demo/build_video.py](release/demo/build_video.py); narration matches the recorded run (tuned exact on 4 of
+  6 sample essays, base on 2). The live grader-supplied prompt is still needed for the final video.
+- **Package:** [docs/early_submission.md](docs/early_submission.md) maps each PRD early-submission item to its file;
+  [README.md](README.md) is the entry point.

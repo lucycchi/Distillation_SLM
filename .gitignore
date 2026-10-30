@@ -18,3 +18,4 @@ screen/data/
 # Essay data: texts and raw download are rebuilt by data/build_splits.py; only the id lists are committed
 data/raw/
 data/essays/
+release/demo/build/

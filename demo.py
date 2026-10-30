@@ -13,6 +13,7 @@ import argparse
 import json
 import sys
 import textwrap
+import time
 from pathlib import Path
 
 import scoring
@@ -91,6 +92,7 @@ def main():
     g.add_argument("--eval-id")
     g.add_argument("--sample", action="store_true")
     g.add_argument("--essay-file")
+    ap.add_argument("--pause", type=float, default=0, help="seconds to wait after each essay (for recording)")
     args = ap.parse_args()
 
     models = [("Base Qwen3-1.7B", load(*BASE)), ("Tuned essay scorer", load(*TUNED))]
@@ -102,7 +104,10 @@ def main():
     elif args.sample:
         strat = [json.loads(l) for l in open(ROOT / "data" / "essays" / "eval_strat.jsonl")]
         picks = [next(r for r in strat if r["score"] == s) for s in range(1, 7)]
-        table = [(r["score"], show(models, r["full_text"], r["score"], r["essay_id"])) for r in picks]
+        table = []
+        for r in picks:
+            table.append((r["score"], show(models, r["full_text"], r["score"], r["essay_id"])))
+            time.sleep(args.pause)
         print(f"\n{BOLD}Summary{RESET}\n  Grader  Base  Tuned")
         for truth, res in table:
             b, t = res["Base Qwen3-1.7B"], res["Tuned essay scorer"]
@@ -110,6 +115,7 @@ def main():
     else:
         while (essay := read_paste()):
             show(models, essay)
+            time.sleep(args.pause)
 
 
 if __name__ == "__main__":
