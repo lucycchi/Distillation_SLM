@@ -5,8 +5,8 @@
 """Build the narrated demo video: title slides, a data-efficiency chart and the recorded terminal demo (demo.cast),
 narrated with the ElevenLabs voice in .env (ELEVENLAB_API_KEY, ELEVENLAB_VOICE_ID). Needs agg and ffmpeg.
 
-  uv run release/demo/build_video.py                          # without the live segment
-  uv run release/demo/build_video.py --live live.cast         # with the grader-supplied essay (see record_live.sh)
+  uv run release/demo/build_video.py                          # live segment from live_raw.cast
+  uv run release/demo/build_video.py --live other.cast        # a different live recording (see record_live.sh)
 
 Writes release/demo/demo_video.mp4. Narration is cached in build/ by its text, so a rebuild only calls ElevenLabs for
 changed lines.
@@ -53,12 +53,13 @@ SLIDES = {
                 "v1  teacher assessments (1,488)            39%",
                 "v2  rebalanced toward 5s and 6s (2,943)    51%   top scores fixed",
                 "v3  varied rewrites for 5s and 6s (3,841)  51%   real mix 47% -> 51%"]),
-    "live": ("Live: an essay supplied by a grader",
-             ["Neither model has seen this essay",
-              "Same prompt and greedy decoding as the eval harness",
+    "live": ("Live: an essay neither model has seen",
+             ["From the held-out real-mix set, never used in training",
+              "Pasted in the way a grader's essay would be:",
               "",
               "  python demo.py --paste",
               "",
+              "Same prompt and greedy decoding as the eval harness",
               "Base Qwen3-1.7B first, then the tuned model"]),
     "results": ("Results: exact match with the grader",
                 ["                          Balanced (180)    Real mix (300)",
@@ -97,7 +98,8 @@ CURVE = {"Spec adherence: exact": {"Balanced (180)": [37.2, 45.0, 42.8, 50.6, 43
                                           "Real mix (300)": [84, 89, 89, 97, 98]}}
 SERIES = {"Balanced (180)": "#3987e5", "Real mix (300)": "#d95926"}  # validated on the dark background
 
-# Narration. Terminal clips carry the second at which they start in the recording, matching demo.cast.
+# Narration. Terminal and live clips carry the second at which they start in their recording (demo.cast, and
+# the live recording as retimed by retime_live).
 NARRATION = [
     ("slide", "intro", "This project fine-tunes a one point seven billion parameter model to score student essays the "
      "way trained human graders do. The model writes a short assessment and a score from one to six, and it passes "
@@ -122,8 +124,15 @@ NARRATION = [
     ("term", 64.8, "In the summary, the tuned model is exact on four of six, the base model on two. Next, an essay "
      "from the real-mix set that the graders scored a one. The base model calls it a four. The tuned model says two: "
      "still a point high, but much closer."),
-    ("slide", "live", "Next, an essay supplied by a grader, run live. Neither model has seen it. Same prompt and "
-     "settings as the eval harness: the base model first, then the tuned model."),
+    ("slide", "live", "Next, a live run on an essay neither model has seen, pasted in the way a grader's essay would "
+     "be."),
+    ("live", 0.5, "This essay comes from the held-out set, never used in training. It argues for becoming a Seagoing "
+     "Cowboy, in about three hundred forty words."),
+    ("live", 9.3, "The base model gives it a five and calls it well structured and engaging: generic praise that "
+     "could describe almost any essay."),
+    ("live", 16.8, "The tuned model gives it a three, which is exactly the trained grader's score. It names the "
+     "details the essay actually uses, then says what holds it back: about three hundred fifty words, thin "
+     "development, and a dangers paragraph that is only an aside. That is grader calibration."),
     ("slide", "results", "Across the full eval sets, the tuned model goes from twenty-one to fifty-one percent exact on "
      "the balanced set, tying Claude Opus with its best prompt, and from thirty to fifty-one percent on the real score "
      "mix, where Opus still leads at sixty-four. Retraining with another seed gives forty-seven, so the recipe's "
@@ -225,26 +234,53 @@ def slide(key, path):
     img.save(path)
 
 
-def trim_cast(src, dst, marker="Paste the essay"):
-    """Drop everything before the paste prompt (model loading), so the clip starts where the essay goes in."""
+# When each part of the live recording appears, in seconds, so the narration has time to describe it.
+LIVE_AT = {"prompt": 0.0, "essay": 1.5, "base": 9.0, "tuned": 16.5}
+
+
+def retime_live(src, dst):
+    """The live recording (demo.py --paste) shows everything within two seconds of the paste. Keep only what follows
+    the paste prompt, drop vLLM log lines and the closing prompt, and space the essay, the base reply and the tuned
+    reply out (LIVE_AT) so a viewer can read each one while the narration describes it."""
     lines = src.read_text().splitlines()
+    head = {k: v for k, v in json.loads(lines[0]).items() if k != "idle_time_limit"}
     events = [json.loads(l) for l in lines[1:] if l.strip()]
-    start = next((e[0] for e in events if marker in e[2]), 0.0)
-    kept = [[round(e[0] - start, 3), *e[1:]] for e in events if e[0] >= start]
-    dst.write_text("\n".join([lines[0], *map(json.dumps, kept)]) + "\n")
+    start = next(i for i, e in enumerate(events) if "Paste the essay" in e[2])
+    part, kept = "prompt", []
+    for e in events[start:]:
+        text = e[2]
+        if "INFO " in text or "WARNING " in text:
+            continue
+        if part != "prompt" and "Paste the essay" in text:
+            break
+        if "Essay (" in text:
+            part = "essay"
+        elif "Base Qwen3" in text:
+            part = "base"
+        elif "Tuned essay scorer" in text:
+            part = "tuned"
+        kept.append([LIVE_AT[part], "o", text])
+    dst.write_text("\n".join([json.dumps(head), *map(json.dumps, kept)]) + "\n")
 
 
-def live_clip(cast, build):
-    """The grader-supplied essay, recorded with demo.py --paste: idle pauses capped, a 4-second hold, silent audio."""
-    trimmed, gif, mp4 = build / "live.cast", build / "live.gif", build / "live.mp4"
-    trim_cast(cast, trimmed)
-    run("agg", "--font-size", "22", "--theme", "monokai", "--idle-time-limit", "1.5", "--last-frame-duration", "4",
-        trimmed, gif)
-    run("ffmpeg", "-y", "-i", gif, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-vf",
+def narrated_terminal(cast, clips, name, build):
+    """Render a terminal recording, pad it to 16:9, and lay narration clips (at, audio, duration) at their times."""
+    gif, video, out = build / f"{name}.gif", build / f"{name}_video.mp4", build / f"{name}.mp4"
+    run("agg", "--font-size", "22", "--theme", "monokai", "--idle-time-limit", "30", cast, gif)
+    end = max(at + dur for at, _, dur in clips) + 1.0
+    run("ffmpeg", "-y", "-i", gif, "-vf",
         f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x121418,"
-        f"fps={FPS}", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "2",
-        mp4)
-    return mp4
+        f"fps={FPS},tpad=stop_mode=clone:stop_duration=60", "-t", end, "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        video)
+    inputs, filters = ["-i", video], []
+    for j, (at, audio, _) in enumerate(clips, 1):
+        inputs += ["-i", audio]
+        filters.append(f"[{j}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}:all=1[a{j}]")
+    mix = "".join(f"[a{j}]" for j in range(1, len(clips) + 1))
+    filters.append(f"{mix}amix=inputs={len(clips)}:normalize=0,apad[aout]")
+    run("ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]", "-t", end,
+        "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", out)
+    return out
 
 
 def run(*cmd):
@@ -255,50 +291,34 @@ def main():
     import argparse
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--live", type=Path, help="asciinema recording of demo.py --paste on the grader-supplied essay")
+    ap.add_argument("--live", type=Path, default=HERE / "live_raw.cast",
+                    help="raw asciinema recording of demo.py --paste (default: the held-out essay in live_raw.cast)")
     args = ap.parse_args()
-    narration = [n for n in NARRATION if args.live or n[1] != "live"]
     build = HERE / "build"
     build.mkdir(exist_ok=True)
     clips = []
-    for i, (kind, where, text) in enumerate(narration):
+    for i, (kind, where, text) in enumerate(NARRATION):
         audio = build / f"n_{hashlib.sha1(text.encode()).hexdigest()[:12]}.mp3"  # cached by text, not position
         tts(text, audio)
         clips.append((kind, where, audio, duration(audio)))
         print(f"narration {i}: {kind} {where} {clips[-1][3]:.1f}s", file=sys.stderr)
 
-    parts = []
+    parts = {}
     # Slides: still image for the length of the narration plus a short pause.
     for kind, key, audio, dur in [c for c in clips if c[0] == "slide"]:
         png, mp4 = build / f"slide_{key}.png", build / f"slide_{key}.mp4"
         slide(key, png)
         run("ffmpeg", "-y", "-loop", "1", "-i", png, "-i", audio, "-af", "apad=pad_dur=0.8", "-t", dur + 0.8,
             "-r", FPS, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "2", mp4)
-        parts.append((key, mp4))
+        parts[key] = mp4
 
-    # Terminal: render the recording, pad it to 16:9, and lay the narration clips at their start times.
-    gif, term_v = build / "terminal.gif", build / "terminal_video.mp4"
-    run("agg", "--font-size", "22", "--theme", "monokai", HERE / "demo.cast", gif)
-    term = [c for c in clips if c[0] == "term"]
-    end = max(at + dur for _, at, _, dur in term) + 1.0
-    run("ffmpeg", "-y", "-i", gif, "-vf",
-        f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x121418,"
-        f"fps={FPS},tpad=stop_mode=clone:stop_duration=30", "-t", end, "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        term_v)
-    inputs, filters = ["-i", term_v], []
-    for j, (_, at, audio, _) in enumerate(term, 1):
-        inputs += ["-i", audio]
-        filters.append(f"[{j}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={int(at * 1000)}:all=1[a{j}]")
-    mix = "".join(f"[a{j}]" for j in range(1, len(term) + 1))
-    filters.append(f"{mix}amix=inputs={len(term)}:normalize=0,apad[aout]")
-    term_mp4 = build / "terminal.mp4"
-    run("ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "0:v", "-map", "[aout]", "-t", end,
-        "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", term_mp4)
+    # Terminal recordings with their narration: the recorded sample essays, then the live essay.
+    term = narrated_terminal(HERE / "demo.cast", [c[1:] for c in clips if c[0] == "term"], "terminal", build)
+    retime_live(args.live, build / "live.cast")
+    live = narrated_terminal(build / "live.cast", [c[1:] for c in clips if c[0] == "live"], "live", build)
 
-    p = dict(parts)
-    live = [p["live"], live_clip(args.live, build)] if args.live else []
-    order = [p["intro"], p["ceiling"], p["method"], term_mp4, *live, p["results"], p["curve"], p["attempts"],
-             p["verify"]]
+    order = [parts["intro"], parts["ceiling"], parts["method"], term, parts["live"], live, parts["results"],
+             parts["curve"], parts["attempts"], parts["verify"]]
     (build / "concat.txt").write_text("".join(f"file '{p}'\n" for p in order))
     out = HERE / "demo_video.mp4"
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", build / "concat.txt", "-c:v", "libx264", "-pix_fmt",
