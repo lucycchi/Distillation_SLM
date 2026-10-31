@@ -10,7 +10,7 @@ key for the rest.
 - **All results on one page (every model, curves, frontier comparison):** [docs/results.md](docs/results.md)
 - **Early submission checklist, results and dataset shape:** [docs/early_submission.md](docs/early_submission.md)
 - **Every experiment and decision, dated:** [research_and_decisions.md](research_and_decisions.md)
-- **Brainlift (in progress):** [brainlift.md](brainlift.md)
+- **Brainlift:** [brainlift.md](brainlift.md)
 - **Model:** [lucycccc/qwen3-1.7b-essay-scorer](https://huggingface.co/lucycccc/qwen3-1.7b-essay-scorer), commit
   `a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e`
 
