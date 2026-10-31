@@ -7,6 +7,7 @@ key for the rest.
 
 - **Behavior spec:** [BEHAVIOR_SPEC.md](BEHAVIOR_SPEC.md)
 - **Prompt-ceiling ablation:** [docs/prompt_ceiling_ablation.md](docs/prompt_ceiling_ablation.md)
+- **All results on one page (every model, curves, frontier comparison):** [docs/results.md](docs/results.md)
 - **Early submission checklist, results and dataset shape:** [docs/early_submission.md](docs/early_submission.md)
 - **Every experiment and decision, dated:** [research_and_decisions.md](research_and_decisions.md)
 - **Brainlift (in progress):** [brainlift.md](brainlift.md)
@@ -25,7 +26,9 @@ key for the rest.
 |---|---|
 | [data/build_splits.py](data/build_splits.py) | Downloads the essays (pinned Hugging Face revision, checksum checked) and rebuilds the frozen splits; only essay IDs are committed |
 | [data/distill.py](data/distill.py), [data/augment.py](data/augment.py) | Teacher data: filter pass, answer-key pass, varied rewrites for rare scores |
-| [train.py](train.py) | QLoRA training (PEFT, bitsandbytes) |
+| [train.py](train.py) | QLoRA training (PEFT, bitsandbytes); `--base` for other Qwen3 sizes |
+| [dpo.py](dpo.py), [data/build_dpo.py](data/build_dpo.py) | Preference tuning experiment (DPO) on top of a trained model |
+| [vote.py](vote.py) | Inference experiment: vote over several sampled replies |
 | [eval.py](eval.py), [scoring.py](scoring.py) | One-command eval: `eval.py --model <hf-repo-id> --eval-set <path>` |
 | [judge.py](judge.py) | LLM judge over an eval run (assessment grounded and consistent) |
 | [demo.py](demo.py) | Base vs tuned side by side on any essay |
