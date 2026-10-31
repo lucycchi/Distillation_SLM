@@ -20,6 +20,10 @@ key for the rest.
 | Tuned (this project) | 51% | 51% |
 | Claude Opus 5.5, best prompt | 49% | 64% |
 
+Retraining the same recipe with another seed gives about 47% on both sets, so the recipe's range is 47-51%. Seven
+later attempts to beat it (more data, a 4B student, an Opus teacher, DPO, contrastive or structured targets, voting)
+did not; see [docs/results.md](docs/results.md).
+
 ## Layout
 
 | Path | What it is |

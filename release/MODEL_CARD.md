@@ -42,7 +42,13 @@ Exact match with the human score (within one point, quadratic weighted kappa):
 
 On the 180-essay set (equal numbers at every score) this model ties the best frontier prompt: it is better on low
 scores and worse on true 6s, which it usually scores 5. On the 300-essay set in the real score mix (mostly 2-4) it
-trails that prompt by 13 points, mainly on middle scores. Reruns of the same weights land within a couple of points (vLLM greedy decoding is not bit-exact).
+trails that prompt by 13 points, mainly on middle scores. Reruns of the same weights land within a couple of points
+(vLLM greedy decoding is not bit-exact). Retraining the same recipe with another random seed gave 47% exact on both
+sets, so expect about 47-51% exact and 96-97% within one point on real essays from this recipe.
+
+The written assessment is the weaker part: an LLM judge (Gemini 3.8 Flash) found every claim about the essay true in
+48% of assessments on the balanced set, most often failing on the essay's stated length. Trust the score more than
+the word count it states.
 
 ## License and intended use
 

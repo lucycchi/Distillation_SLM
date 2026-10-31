@@ -2,7 +2,7 @@
 
 An outline for the Brainlift the PRD asks for: "your behavior thesis, and whether data → behavior held, with
 evidence", plus the minimum viable dataset size. Each section lists the claim to make and the evidence behind it.
-Numbers marked "to fill" come from runs still to do before the final submission (Sunday).
+Numbers marked "to fill" are still to come (the staff held-out set).
 
 ## 1. Purpose
 
@@ -72,26 +72,61 @@ Points to make:
 - **Did not hold for the written assessment:** an LLM judge (Gemini 3.8 Flash) found the tuned model's assessments
   grounded in the essay only 48% of the time, against 81% for the base model; 44 of the 93 failures misstate the
   essay's length. The teacher's counts were accurate (3% off by more than 25%); the student learned to state a count
-  but cannot count words. The score improved while the explanation got less faithful, so the next data change
-  removes numeric word counts from the training targets.
+  but cannot count words. The score improved while the explanation got less faithful.
+- **Run-to-run noise:** retraining v3's exact data with another seed gave 47.2% balanced and 47.0% real mix, so the
+  recipe's accuracy is a range (about 47-51% exact, 96-97% within one on real essays), not the single 51%. Any change
+  smaller than about 4 points is a tie.
 - **To fill:** the staff held-out set result.
+
+**After v3: seven attempts to close the real-mix gap, none beat it** (exact / kappa;
+[docs/results.md](docs/results.md)):
+
+| Attempt | What changed | Balanced (180) | Real mix (300) | Verdict |
+|---|---|---|---|---|
+| v4 | real-ish score mix, word counts removed from targets | 37% / 0.73 | 47% / 0.66 | worse; removing counts cost about 4 points |
+| v5 | contrastive rewrites for 2-4 ("a 3, not a 2 or a 4") | 52% / 0.84 | 48% / 0.75 | tie |
+| DPO | preference pairs: answer-key text over the teacher's off-by-one replies | 44% / 0.85 | 31% / 0.64 | worse: pushed scores to the extremes |
+| Qwen3-4B | v3's data on a 2.4× larger student | 49% / 0.86 | 41% / 0.75 | worse on real essays; grounded 79% |
+| v6 | 1.8× the essays (5,322) | 44% / 0.81 | 52% / 0.76 | tie |
+| o3 | Opus as the teacher instead of Sonnet | 44% / 0.71 | 39% / 0.58 | worse |
+| v7 | one fixed four-sentence structure, true word counts given to the teacher | 32-42% / 0.48-0.77 | 36-44% / 0.39-0.70 | worse on both seeds |
+| Vote | 5 sampled replies, mode or median | 47-48% / 0.82 | 47-48% / 0.74 | no gain over greedy |
+
+- **A stronger teacher made a worse student.** Opus agreed with the graders more often than Sonnet (51% vs 48% on the
+  same essays), but its student scored 0.6 points too high: Opus's more even-handed wording separates neighbouring
+  scores less sharply. What the student needs is text whose wording tracks the score.
+- **Faithfulness can be fixed in the data, not by capacity alone.** The 4B student restored grounded to 79% at the
+  same scores; v7, given true word counts, made length claims accurate (median error 10% vs 18%) but its fixed
+  template cost accuracy.
+- **Where the ceiling likely is:** frontier models lead only on middle scores (2-4), where adjacent human scores are
+  themselves noisy. The best Kaggle systems on this data, trained on all ~17,000 essays and writing no explanation,
+  reached kappa about 0.84; v3 is at 0.75 while also writing its reasons.
 
 ## 5. Minimum viable dataset size
 
-- Points so far (balanced set, kappa): 400 examples 0.53; 1,488 0.80; 2,943 0.74 (same recipe); with rebalancing,
-  2,943 at 51% exact.
-- **To fill (required by Sunday):** at least 4 checkpoints from one recipe at nested sizes (for example 375 / 750 /
-  1,500 / 3,000), all on both eval sets plus the staff set, with spec adherence (exact) and robustness (within one)
-  plotted against N. State the smallest N that holds the behavior and why.
+Nested subsets of v3's order file (each smaller set is a prefix of the larger), exact / within one / kappa:
+
+| Essays (examples) | Balanced (180) | Real mix (300) | Grounded |
+|---|---|---|---|
+| 375 (501) | 37% / 76% / 0.72 | 38% / 84% / 0.54 | 27% |
+| 750 (993) | 45% / 88% / 0.80 | 39% / 89% / 0.60 | 41% |
+| 1,500 (1,928) | 43% / 86% / 0.79 | 42% / 89% / 0.65 | 34% |
+| 2,943 (3,841), v3 | 51% / 91% / 0.78 | 51% / 97% / 0.75 | 48% |
+| 5,322 (6,408), v6 | 44% / 95% / 0.81 | 52% / 98% / 0.76 | 57% |
+
+- **About 750 essays** give a usable scorer: within one point 88-89% and balanced kappa 0.80, the whole scale used.
+- **About 3,000** give the best agreement on real essays; nearly doubling to 5,322 added one point, inside seed noise.
+- Spec adherence (exact) and robustness (within one) rise together up to 3,000, then flatten.
 
 ## 6. What I would do next
 
-- **v4 data change:** train closer to the real score mix while keeping the top-score rewrites, to recover the middle
-  scores without losing the extremes.
-- **True 6s:** pull more score-6 essays from the full PERSUADE corpus (with de-duplication against the eval sets), or
-  contrastive 5-vs-6 teacher pairs.
-- **Stretch (from the PRD's ladder):** preference tuning on on-spec vs off-spec scores; an adversarial set (very long
-  but empty essays, copied essays, off-topic essays).
+- **True 6s:** only 109 score-6 essays exist in the training pool and the student gets 3 of 30 right. More 6s would
+  have to come from outside this dataset.
+- **Faithfulness:** combine v3's free-form targets with true word counts given to the teacher (v7 changed both the
+  structure and the counts at once), or move to the 4B student if grounded matters more than the last points of
+  exact match.
+- **An adversarial set** (very long but empty essays, copied essays, off-topic essays) to test robustness beyond the
+  two eval sets.
 
 ## 7. Sources to cite
 
