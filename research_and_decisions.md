@@ -1661,3 +1661,28 @@ v1 essays against Sonnet's 48% (more 1s and 6s, slightly fewer 4s and 5s). 44 mi
 - **Decision:** v3 stays. Teacher quality, as measured by the teacher's own agreement with the graders, does not
   predict student quality here. What the student needs is text whose wording tracks the score, which Sonnet's
   plainer assessments gave more of.
+
+## 2026-10-31: run-to-run noise, and voting over samples
+
+**Seed rerun:** v3's exact data and settings, trained again with `--seed 1` (shuffle order and LoRA initialization).
+**Vote:** the published v3 writes 5 replies per essay at temperature 0.7 ([vote.py](vote.py)); the score is the most
+common one (mode) or the median.
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa |
+|---|---|---|
+| v3 (published, seed 0), greedy | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 |
+| v3 recipe, seed 1, greedy | 47.2% / 92% / 0.80 | 47.0% / 96% / 0.73 |
+| v3 (published), mode of 5 samples | 46.7% / 93% / 0.82 | 47.0% / 94% / 0.73 |
+| v3 (published), median of 5 samples | 47.8% / 94% / 0.82 | 48.0% / 94% / 0.74 |
+
+- **Run-to-run noise is about 4 points of exact match** on both sets, from the seed alone. The published v3 is a good
+  draw of its recipe: the recipe's expected accuracy on real essays is nearer 49% than 51%.
+- **This changes how the earlier comparisons read.** v5 (48.0% real mix), v6 (52.3%) and the seed-1 rerun (47.0%)
+  are all within one seed's spread of v3; only the clearly lower results (o3 with the Opus teacher at 39%, DPO at
+  31%, the 4B at 41%, v4 at 47% with a lower balanced score) are real differences. The conclusion that nothing
+  beat the v3 recipe holds; "v3 beat v5 and v6" does not, they tie.
+- **Voting does not help exact match** (about 3 points lower than greedy on both sets) but raises kappa slightly on
+  the balanced set: sampling spreads the replies and the vote lands one point off more often than the single greedy
+  answer. Greedy decoding stays.
+- **Decision:** v3 (seed 0) stays the submitted model, with the Brainlift and model card stating the recipe's
+  seed-to-seed range rather than one run's number as its accuracy.
