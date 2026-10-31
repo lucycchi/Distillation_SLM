@@ -1,11 +1,15 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pillow", "httpx"]
+# dependencies = ["pillow", "httpx", "matplotlib"]
 # ///
-"""Build the narrated demo video: three title slides plus the recorded terminal demo (demo.cast), narrated with the
-ElevenLabs voice in .env (ELEVENLAB_API_KEY, ELEVENLAB_VOICE_ID). Needs agg and ffmpeg.
+"""Build the narrated demo video: title slides, a data-efficiency chart and the recorded terminal demo (demo.cast),
+narrated with the ElevenLabs voice in .env (ELEVENLAB_API_KEY, ELEVENLAB_VOICE_ID). Needs agg and ffmpeg.
 
-  uv run release/demo/build_video.py          # writes release/demo/demo_video.mp4
+  uv run release/demo/build_video.py                          # without the live segment
+  uv run release/demo/build_video.py --live live.cast         # with the grader-supplied essay (see record_live.sh)
+
+Writes release/demo/demo_video.mp4. Narration is cached in build/ by its text, so a rebuild only calls ElevenLabs for
+changed lines.
 """
 
 import hashlib
@@ -49,6 +53,32 @@ SLIDES = {
                 "v1  teacher assessments (1,488)            39%",
                 "v2  rebalanced toward 5s and 6s (2,943)    51%   top scores fixed",
                 "v3  varied rewrites for 5s and 6s (3,841)  51%   real mix 47% -> 51%"]),
+    "live": ("Live: an essay supplied by a grader",
+             ["Neither model has seen this essay",
+              "Same prompt and greedy decoding as the eval harness",
+              "",
+              "  python demo.py --paste",
+              "",
+              "Base Qwen3-1.7B first, then the tuned model"]),
+    "results": ("Results: exact match with the grader",
+                ["                          Balanced (180)    Real mix (300)",
+                 "Base Qwen3-1.7B                21%               30%",
+                 "Tuned 1.7B (published v3)      51%               51%",
+                 "Same recipe, second seed       47%               47%",
+                 "Claude Opus 5.5, best prompt   49%               64%",
+                 "",
+                 "Tuned within one point: 91% balanced, 97% real mix",
+                 "Recipe's range across seeds: 47-51% exact"]),
+    "attempts": ("Seven tries to beat v3 on real essays",
+                 ["                                       Real-mix exact",
+                  "Published v3 (two seeds)                  47-51%",
+                  "Contrastive rewrites for scores 2-4          48%   tie",
+                  "1.8x the essays (5,322)                      52%   tie",
+                  "Closer to the real score mix                 47%",
+                  "Fixed four-sentence structure             36-44%",
+                  "Qwen3-4B student, same data                  41%",
+                  "Opus as the teacher                          39%",
+                  "DPO on top of v3                             31%"]),
     "verify": ("Reproduce it",
                ["Model: huggingface.co/lucycccc/qwen3-1.7b-essay-scorer   commit a51fca5e",
                 "",
@@ -57,35 +87,30 @@ SLIDES = {
                 "",
                 "Per-essay predictions and LLM-judge transcripts: results/eval/",
                 "Live base-vs-tuned on any essay:  python demo.py --paste"]),
-    "results": ("Results: exact match with the grader",
-                ["                          Balanced (180)    Real mix (300)",
-                 "Base Qwen3-1.7B                21%               30%",
-                 "Tuned 1.7B (published v3)      51%               51%",
-                 "Claude Opus 5.5, best prompt   49%               64%",
-                 "",
-                 "What moved it: teacher assessments, not bare scores; then rebalancing",
-                 "and varied rewrites for the top scores",
-                 "Next: train closer to the real score mix; true 6s are still missed"]),
 }
+
+# Data-efficiency curve (nested subsets of v3's training order; docs/results.md).
+CURVE_N = [375, 750, 1500, 2943, 5322]
+CURVE = {"Spec adherence: exact": {"Balanced (180)": [37.2, 45.0, 42.8, 50.6, 43.9],
+                                   "Real mix (300)": [38.0, 39.3, 42.0, 51.3, 52.3]},
+         "Robustness: within one point": {"Balanced (180)": [76, 88, 86, 91, 95],
+                                          "Real mix (300)": [84, 89, 89, 97, 98]}}
+SERIES = {"Balanced (180)": "#3987e5", "Real mix (300)": "#d95926"}  # validated on the dark background
 
 # Narration. Terminal clips carry the second at which they start in the recording, matching demo.cast.
 NARRATION = [
     ("slide", "intro", "This project fine-tunes a one point seven billion parameter model to score student essays the "
-     "way trained human graders do. Given an essay from grades six to twelve, the model writes a short assessment and "
-     "a score from one to six, and it passes only when that score matches the grader's exactly. Test vendors and ed "
-     "tech companies need this at scale, privately, and cheaply."),
-    ("slide", "ceiling", "First, the prompt ceiling. I tested five frontier models from three families with zero-shot, "
-     "few-shot, structured and calibration prompts on the same thirty essays. The best prompt reached fifty-seven "
-     "percent, and forty-nine percent on the full set of a hundred and eighty essays. The failure that survives every "
+     "way trained human graders do. The model writes a short assessment and a score from one to six, and it passes "
+     "only when that score matches the grader's exactly."),
+    ("slide", "ceiling", "First, the prompt ceiling. Five frontier models from three families, four prompting "
+     "strategies, the same thirty essays. The best prompt reached fifty-seven percent. The failure that survives every "
      "prompt is that scores collapse toward the middle. Frontier models grade like a critical adult, not like a "
      "teacher grading teenagers."),
-    ("slide", "method", "The training data comes from a teacher that cannot do the task on its own. Claude Sonnet "
-     "scores each training essay with the calibration prompt, and code keeps its assessment only when the score "
-     "matches the grader's. For the essays it misses, the teacher is given the grader's score and explains it. A "
-     "control trained on bare scores never used a one, five or six; the teacher's assessments taught the whole "
-     "scale. Version one scored top essays a point low, so version two rebalanced the data toward fives and sixes, "
-     "lifting exact match from thirty-nine to fifty-one percent. Version three replaced repeated examples with "
-     "varied rewrites, which improved the real score mix."),
+    ("slide", "method", "The training data comes from a teacher that can't do the task itself. Claude Sonnet scores "
+     "each essay, and code keeps its assessment only when the score matches the grader's. For the essays it misses, "
+     "the teacher is given the grader's score and explains it. A control trained on bare scores never used a one, "
+     "five or six. Version one scored top essays a point low, so version two rebalanced toward fives and sixes, "
+     "lifting exact match from thirty-nine to fifty-one percent."),
     ("term", 0.8, "Here are the base model and my tuned model on one essay per score. The graders gave this first "
      "one a one. The base model says three. The tuned model says two, one point off."),
     ("term", 14.2, "A true two. The base model says three; the tuned model gets it exactly."),
@@ -97,14 +122,21 @@ NARRATION = [
     ("term", 64.8, "In the summary, the tuned model is exact on four of six, the base model on two. Next, an essay "
      "from the real-mix set that the graders scored a one. The base model calls it a four. The tuned model says two: "
      "still a point high, but much closer."),
+    ("slide", "live", "Next, an essay supplied by a grader, run live. Neither model has seen it. Same prompt and "
+     "settings as the eval harness: the base model first, then the tuned model."),
     ("slide", "results", "Across the full eval sets, the tuned model goes from twenty-one to fifty-one percent exact on "
      "the balanced set, tying Claude Opus with its best prompt, and from thirty to fifty-one percent on the real score "
-     "mix, where Opus still leads at sixty-four. What moved it were teacher-written assessments instead of bare "
-     "scores, then rebalancing and varied rewrites for the top scores. Next, I'll train closer to the real score mix "
-     "and work on true sixes."),
-    ("slide", "verify", "Everything is reproducible. The tuned model is public on Hugging Face, pinned to a commit, "
-     "and one eval command regenerates the results with a prediction for every essay, plus the judge's reasoning. "
-     "For a live comparison, demo dot py takes any pasted essay and scores it with both models side by side."),
+     "mix, where Opus still leads at sixty-four. Retraining with another seed gives forty-seven, so the recipe's "
+     "honest range is forty-seven to fifty-one."),
+    ("slide", "curve", "The data-efficiency curve. At seven hundred fifty essays the student already uses the whole "
+     "scale, but on real essays it is below what essay length alone predicts. Only at about three thousand essays "
+     "does it clear that, with ninety-seven percent within one point. Nearly doubling the data added one point. So "
+     "the minimum viable dataset is about three thousand essays."),
+    ("slide", "attempts", "After that, I tried seven ways to close the gap on real essays, from preference tuning "
+     "to a four billion parameter student to Opus as the teacher. None beat version three. The surprise: Opus was the "
+     "more accurate grader but the worse teacher, because its wording separates neighboring scores less sharply."),
+    ("slide", "verify", "Everything is reproducible. The model is public on Hugging Face, pinned to a commit, and one "
+     "eval command regenerates the results, with every prediction and the judge's reasoning."),
 ]
 
 
@@ -131,7 +163,55 @@ def duration(path):
     return float(json.loads(out)["format"]["duration"])
 
 
+def curve_slide(path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+
+    for f in (FONT, BOLD):
+        font_manager.fontManager.addfont(f)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 22, "text.color": "#ebecf0",
+                         "axes.labelcolor": "#969bab", "xtick.color": "#969bab", "ytick.color": "#969bab"})
+    hex_bg = "#%02x%02x%02x" % BG
+    fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=hex_bg)
+    fig.text(140 / W, 1 - 190 / H, "Data efficiency: minimum viable dataset", fontsize=46, fontweight="bold")
+    fig.patches.append(plt.Rectangle((140 / W, 1 - 256 / H), 200 / W, 6 / H, color="#%02x%02x%02x" % ACCENT,
+                                     transform=fig.transFigure))
+    for k, (name, series) in enumerate(CURVE.items()):
+        ax = fig.add_axes([(140 + k * 870) / W, 150 / H, 740 / W, 560 / H], facecolor=hex_bg)
+        for label, ys in series.items():
+            ax.plot(CURVE_N, ys, color=SERIES[label], lw=3, marker="o", ms=10, mec=hex_bg, mew=2, label=label)
+            above = label.startswith("Real")
+            ax.annotate(f"{ys[3]:.0f}%", (CURVE_N[3], ys[3]), textcoords="offset points",
+                        xytext=(-14, 12) if above else (14, -34), ha="right" if above else "left", fontsize=22,
+                        color="#ebecf0")
+        if k == 0:
+            ax.axhline(47, color="#969bab", lw=1.5, ls="--")
+            ax.text(CURVE_N[0], 48, "essay length alone, real mix (47%)", fontsize=18, color="#969bab")
+        ax.axvline(2943, color="#6ec88c", lw=1.5, ls=":")
+        ax.text(2943 * 1.04, 71 if k else 31, "minimum: about 3,000", fontsize=18, color="#6ec88c")
+        ax.set_xscale("log")
+        ax.set_xticks(CURVE_N, [f"{n:,}" for n in CURVE_N])
+        ax.minorticks_off()
+        ax.set_ylim(30, 60) if k == 0 else ax.set_ylim(70, 100)
+        ax.set_title(name, loc="left", fontsize=28, color="#ebecf0", pad=16)
+        ax.set_xlabel("Training essays")
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+        ax.grid(axis="y", color="#2a2e38", lw=1)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color("#3a3f4b")
+        ax.tick_params(length=0)
+        if k == 1:
+            ax.legend(loc="upper left", frameon=False, fontsize=22)
+    fig.savefig(path, facecolor=hex_bg)
+    plt.close(fig)
+
+
 def slide(key, path):
+    if key == "curve":
+        return curve_slide(path)
     title, lines = SLIDES[key]
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
@@ -145,15 +225,43 @@ def slide(key, path):
     img.save(path)
 
 
+def trim_cast(src, dst, marker="Paste the essay"):
+    """Drop everything before the paste prompt (model loading), so the clip starts where the essay goes in."""
+    lines = src.read_text().splitlines()
+    events = [json.loads(l) for l in lines[1:] if l.strip()]
+    start = next((e[0] for e in events if marker in e[2]), 0.0)
+    kept = [[round(e[0] - start, 3), *e[1:]] for e in events if e[0] >= start]
+    dst.write_text("\n".join([lines[0], *map(json.dumps, kept)]) + "\n")
+
+
+def live_clip(cast, build):
+    """The grader-supplied essay, recorded with demo.py --paste: idle pauses capped, a 4-second hold, silent audio."""
+    trimmed, gif, mp4 = build / "live.cast", build / "live.gif", build / "live.mp4"
+    trim_cast(cast, trimmed)
+    run("agg", "--font-size", "22", "--theme", "monokai", "--idle-time-limit", "1.5", "--last-frame-duration", "4",
+        trimmed, gif)
+    run("ffmpeg", "-y", "-i", gif, "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-vf",
+        f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x121418,"
+        f"fps={FPS}", "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "2",
+        mp4)
+    return mp4
+
+
 def run(*cmd):
     subprocess.run([str(c) for c in cmd], check=True, capture_output=True)
 
 
 def main():
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--live", type=Path, help="asciinema recording of demo.py --paste on the grader-supplied essay")
+    args = ap.parse_args()
+    narration = [n for n in NARRATION if args.live or n[1] != "live"]
     build = HERE / "build"
     build.mkdir(exist_ok=True)
     clips = []
-    for i, (kind, where, text) in enumerate(NARRATION):
+    for i, (kind, where, text) in enumerate(narration):
         audio = build / f"n_{hashlib.sha1(text.encode()).hexdigest()[:12]}.mp3"  # cached by text, not position
         tts(text, audio)
         clips.append((kind, where, audio, duration(audio)))
@@ -188,7 +296,9 @@ def main():
         "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", term_mp4)
 
     p = dict(parts)
-    order = [p["intro"], p["ceiling"], p["method"], term_mp4, p["results"], p["verify"]]
+    live = [p["live"], live_clip(args.live, build)] if args.live else []
+    order = [p["intro"], p["ceiling"], p["method"], term_mp4, *live, p["results"], p["curve"], p["attempts"],
+             p["verify"]]
     (build / "concat.txt").write_text("".join(f"file '{p}'\n" for p in order))
     out = HERE / "demo_video.mp4"
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", build / "concat.txt", "-c:v", "libx264", "-pix_fmt",
