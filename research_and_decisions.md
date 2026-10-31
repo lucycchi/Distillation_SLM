@@ -1638,3 +1638,26 @@ had no unused score-6 essays and only 218 unused 5s, so essays by score are 1: 8
   no gain beyond that from this teacher and data. With contrastive text, DPO, a 4B student and 1.8× the data all at
   or below v3, about 51-52% exact on real essays (within one point 97%, kappa 0.75) is where this distillation
   setup tops out.
+
+## 2026-10-30: Opus as the teacher (v3's recipe, only the teacher changed)
+
+Same essays, seeds, score targets, filter and answer-key passes, rewrites and training settings as v3; Claude Opus
+5.5 wrote every assessment instead of Sonnet (`data/distill/o1`, `o2add`, `o2`, `o3`; the essay order is identical
+to v2's). 2,935 essays, 3,845 examples (v3: 2,943 and 3,841). Opus agreed with the grader on its own on 51% of the
+v1 essays against Sonnet's 48% (more 1s and 6s, slightly fewer 4s and 5s). 44 minutes on the RTX 3090.
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Mean predicted minus true (natural) | Grounded / consistent |
+|---|---|---|---|---|
+| v3, Sonnet teacher | 50.6% / 91% / 0.78 | 51.3% / 97% / 0.75 | +0.11 | 48% / 98% |
+| o3, Opus teacher | 44.4% / 87% / 0.71 | 39.3% / 85% / 0.58 | +0.60 | 50% / 99% |
+
+- **The stronger teacher made a worse student.** 12 points lower exact on real essays, with a large upward bias:
+  true 3s scored 4 or 5 (77 of 118), true 2s scored 3 or higher (42 of 72).
+- **The texts look alike.** Opus's targets are a little longer (median 103 words vs 95), state a word count more
+  often (59% vs 50%), and its assessments of 4s use more praise words than Sonnet's (2.9 vs 2.4 per target, against
+  1.8 for 3s). A plausible reading: Opus describes neighbouring scores in more similar, more even-handed terms, so
+  the text the student copies separates 3 from 4 less sharply and the student's scores drift up with the praise.
+  Not tested further; training loss was also higher (1.58 vs 1.48), consistent with less predictable targets.
+- **Decision:** v3 stays. Teacher quality, as measured by the teacher's own agreement with the graders, does not
+  predict student quality here. What the student needs is text whose wording tracks the score, which Sonnet's
+  plainer assessments gave more of.

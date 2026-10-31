@@ -1,0 +1,19 @@
+912 rewrites to write with claude-opus-5-5
+[100/912]
+[200/912]
+[300/912]
+[400/912]
+[500/912]
+[600/912]
+[700/912]
+[800/912]
+[900/912]
+# Teacher rewrite stats
+
+| Score | Kept / tried |
+|---|---|
+| 5 | 678 / 680 |
+| 6 | 232 / 232 |
+
+Base examples: 2935; rewrites kept: 910; total: 3845
+Rejections: length (7 sentences, 111 words) 1, mentions the given score 1

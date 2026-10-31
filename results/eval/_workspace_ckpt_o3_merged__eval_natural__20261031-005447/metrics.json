@@ -1,0 +1,67 @@
+{
+  "metrics": {
+    "n": 300,
+    "exact": 0.3933333333333333,
+    "exact_ci95": [
+      0.3397381566402702,
+      0.44962577509258
+    ],
+    "within_one": 0.8533333333333334,
+    "qwk": 0.5751661129568106,
+    "format_failures": 0,
+    "mean_pred_minus_true": 0.6033333333333334,
+    "by_true_score": {
+      "1": {
+        "1": 5,
+        "2": 5,
+        "3": 4,
+        "4": 1,
+        "5": 1
+      },
+      "2": {
+        "1": 1,
+        "2": 29,
+        "3": 30,
+        "4": 10,
+        "5": 2
+      },
+      "3": {
+        "2": 10,
+        "3": 31,
+        "4": 52,
+        "5": 25
+      },
+      "4": {
+        "3": 2,
+        "4": 36,
+        "5": 28
+      },
+      "5": {
+        "4": 4,
+        "5": 17
+      },
+      "6": {
+        "4": 1,
+        "5": 6
+      }
+    }
+  },
+  "provenance": {
+    "model": "/workspace/ckpt/o3/merged",
+    "revision_requested": "main",
+    "revision_resolved": null,
+    "eval_set": "data/essays/eval_natural.jsonl",
+    "eval_set_sha256": "b92a14033939de10389dbf5feea36d38a5d8cf5acb12df5f124657921e73bb00",
+    "n": 300,
+    "limit": null,
+    "eval_code_commit": "d95e78e44a7ebeaac792491e7357c8899795f8f0",
+    "system_prompt_sha256": "302c09881ad55175",
+    "decoding": {
+      "temperature": 0.0,
+      "max_tokens": 512,
+      "enable_thinking": false
+    },
+    "backend": "vllm on local",
+    "time": "2026-10-31T00:54:47"
+  }
+}
