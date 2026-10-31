@@ -29,6 +29,7 @@ key for the rest.
 | [train.py](train.py) | QLoRA training (PEFT, bitsandbytes); `--base` for other Qwen3 sizes |
 | [dpo.py](dpo.py), [data/build_dpo.py](data/build_dpo.py) | Preference tuning experiment (DPO) on top of a trained model |
 | [vote.py](vote.py) | Inference experiment: vote over several sampled replies |
+| [data/restructure.py](data/restructure.py) | Experiment: re-target a training set into one fixed four-sentence structure (v7) |
 | [eval.py](eval.py), [scoring.py](scoring.py) | One-command eval: `eval.py --model <hf-repo-id> --eval-set <path>` |
 | [judge.py](judge.py) | LLM judge over an eval run (assessment grounded and consistent) |
 | [demo.py](demo.py) | Base vs tuned side by side on any essay |

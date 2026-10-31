@@ -45,6 +45,8 @@ All are Qwen3-1.7B with QLoRA (rank 16, 2 epochs, learning rate 2e-4) unless not
 | v5, 2,943 (5,536) | v3 + contrastive rewrites for 2-4 ("a 3, not a 2 or a 4") | 52.2% / 93% / 0.84 | 48.0% / 96% / 0.75 | 51% |
 | v6, 5,322 (6,408) | v3 + 2,354 more teacher essays (no 6s left in the pool) | 43.9% / 95% / 0.81 | 52.3% / 98% / 0.76 | 57% |
 | o3, 2,935 (3,845) | v3's recipe with Opus as the teacher | 44.4% / 87% / 0.71 | 39.3% / 85% / 0.58 | 50% |
+| v7, seed 0, 2,943 (3,833) | v3's essays, every target re-written in one fixed four-sentence structure with true word counts | 32.2% / 75% / 0.48 | 35.7% / 86% / 0.39 | 35% |
+| v7, seed 1 | same as v7, different random seed | 42.2% / 89% / 0.77 | 44.3% / 93% / 0.70 | 54% |
 | v3 + DPO | preference pairs: answer-key text over the teacher's off-by-one replies | 44.4% / 92% / 0.85 | 31.3% / 81% / 0.64 | |
 | Qwen3-4B base | untrained, bigger model | 27.8% / 74% / 0.51 | 40.3% / 89% / 0.43 | |
 | Qwen3-4B on v3 data | v3's data on the 2.4× larger student | 49.4% / 94% / 0.86 | 41.3% / 96% / 0.75 | 79% |
@@ -125,14 +127,16 @@ The Sonnet rows are reweighted to each set's score shares; they are not the same
 3. **On real essays frontier models lead by 11-13 points,** all of it in the middle scores (2-4) that make up 85% of
    real essays.
 4. **Nothing moved that gap.** Contrastive explanations (v5), a different mix (v4), DPO, a 4B student, 1.8× the data
-   (v6) and a stronger teacher (o3) all landed at or below v3. v5 and v6 are within one seed's spread of v3 (ties);
-   o3, DPO and the 4B are clearly worse on real essays.
+   (v6), a stronger teacher (o3) and a fixed four-sentence structure (v7) all landed at or below v3. v5 and v6 are
+   within one seed's spread of v3 (ties); o3, DPO, the 4B and v7 are clearly worse on real essays.
 5. **A stronger teacher made a worse student.** Opus agreed with the graders more often than Sonnet (51% vs 48% on
    the same essays) but its more even-handed wording separates neighbouring scores less sharply, and its student
    scored 0.6 points too high on average.
 6. **Faithfulness of the written assessment is the weak point of the 1.7B.** Grounded falls from 81% (base) to 48%
    (v3), mostly misstated essay length; it rises with more data (57% at 5,322 essays) and is almost restored by the
-   4B student (79%) at the same scores.
+   4B student (79%) at the same scores. Giving the teacher true word counts in a fixed structure (v7) made the
+   student's length claims accurate (median error 10% vs 18%) but did not raise grounded reliably (35% and 54%) and
+   cost accuracy.
 
 ## Where the weights are
 

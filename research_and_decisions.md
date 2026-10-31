@@ -1686,3 +1686,36 @@ common one (mode) or the median.
   answer. Greedy decoding stays.
 - **Decision:** v3 (seed 0) stays the submitted model, with the Brainlift and model card stating the recipe's
   seed-to-seed range rather than one run's number as its accuracy.
+
+## 2026-10-31: v7, one fixed structure for every assessment
+
+**Idea:** every earlier target is free-form teacher prose. Removing word counts from targets cost about 4 points (v4),
+which suggested the student uses its written assessment as a reasoning step, so a fixed checklist might be a better
+one. v7 keeps v3's essays, order and example count (3,841 base examples; 3,833 kept after up to three tries each) and
+only re-targets the text ([data/restructure.py](data/restructure.py)). The teacher (Sonnet) is told the grader's score
+and the essay's word count, counted by code, and writes four sentences in a fixed order: length and development
+against the typical length at this score and its neighbours; evidence, with one specific example; organization,
+language and mechanics; why this score rather than the neighbouring one. The student's prompt is unchanged (the
+targets stay within its "two-to-four sentence assessment"). Targets average 138 words against v3's 97.
+
+Two seeds, scored like every other model; the faithfulness judge is on the balanced set:
+
+| Model | `eval_strat` exact / within one / kappa | `eval_natural` exact / within one / kappa | Mean predicted minus true (real mix) | Grounded |
+|---|---|---|---|---|
+| v3 recipe, seeds 0 and 1 | 50.6, 47.2% / 91, 92% / 0.78, 0.80 | 51.3, 47.0% / 97, 96% / 0.75, 0.73 | about 0 | 48% (seed 0) |
+| v7, seed 0 | 32.2% / 75% / 0.48 | 35.7% / 86% / 0.39 | +0.58 | 35% |
+| v7, seed 1 | 42.2% / 89% / 0.77 | 44.3% / 93% / 0.70 | +0.28 | 54% |
+
+- **Worse on both seeds, and less stable.** Both seeds fall below v3's seed range, and they differ from each other by
+  9-10 points (v3's two seeds differ by about 4). Both score too high: true 3s are often called 4.
+- **The length claims did become accurate.** On the balanced set every v7 reply states a word count, with a median
+  error of 10% (v3: 127 of 180 replies state one, median error 18%; off by more than 25%: 8% vs 24%). But grounded
+  overall did not improve reliably (54% and 35%), so the judge's other complaints (claims about evidence and
+  structure) remain.
+- **Not caused by anchoring on length:** v7's scores match a length-only guess (the score whose median length is
+  nearest) no more often than v3's or the human scores do (about half the time).
+- **Likely cause (not tested further):** training loss fell from 1.48 to 1.11. The template makes most of each
+  target predictable, so less of the training signal falls on the words that separate a 3 from a 4; the closing
+  "a 3 rather than a 2 or a 4" sentence also names both neighbours in every target.
+- **Decision:** v3 stays. Seven different levers have now been tried on the v3 recipe (contrastive text, mix, DPO, a
+  4B student, more data, a stronger teacher, a fixed structure); none beat it beyond seed noise. Training stops here.
