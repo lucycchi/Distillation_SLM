@@ -15,6 +15,9 @@ Base model: `Qwen/Qwen3-1.7B` at revision `70d244cc86ccca08cf5af4e1e306ecf908b1a
 
 ## Training data (v3, 3,841 examples)
 
+Published as [lucycccc/essay-scoring-distillation](https://huggingface.co/datasets/lucycccc/essay-scoring-distillation)
+(with the two eval sets).
+
 Teacher-written assessments (Claude Sonnet 5.5) of 2,943 essays from the Learning Agency Lab Automated Essay Scoring
 2.0 set. Each assessment either matched the human score on its own (filter pass) or was written with the human score
 given as an answer key. Score-5 essays have one extra assessment and score-6 essays two extra, each written from a
@@ -49,6 +52,18 @@ sets, so expect about 47-51% exact and 96-97% within one point on real essays fr
 The written assessment is the weaker part: an LLM judge (Gemini 3.8 Flash) found every claim about the essay true in
 48% of assessments on the balanced set, most often failing on the essay's stated length. Trust the score more than
 the word count it states.
+
+## Reproduce
+
+On a machine with a GPU and vLLM 0.11.0 (the repo's `scripts/pod_setup.sh`), from the code repository
+https://github.com/lucycchi/Distillation_SLM:
+
+```
+python eval.py --model lucycccc/qwen3-1.7b-essay-scorer --revision a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e \
+  --eval-set hf://datasets/lucycccc/essay-scoring-distillation/eval_strat.jsonl
+```
+
+The weights have not changed since commit `a51fca5e`; later commits to this repo only edit this card.
 
 ## License and intended use
 

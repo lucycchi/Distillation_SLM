@@ -11,6 +11,8 @@ key for the rest.
 - **Early submission checklist, results and dataset shape:** [docs/early_submission.md](docs/early_submission.md)
 - **Every experiment and decision, dated:** [research_and_decisions.md](research_and_decisions.md)
 - **Brainlift:** [brainlift.md](brainlift.md)
+- **Dataset:** [lucycccc/essay-scoring-distillation](https://huggingface.co/datasets/lucycccc/essay-scoring-distillation)
+- **Final submission checklist and pinned versions:** [docs/final_submission.md](docs/final_submission.md)
 - **Model:** [lucycccc/qwen3-1.7b-essay-scorer](https://huggingface.co/lucycccc/qwen3-1.7b-essay-scorer), commit
   `a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e`
 
@@ -42,12 +44,16 @@ did not; see [docs/results.md](docs/results.md).
 
 ## Reproduce
 
+On a GPU machine (`bash scripts/pod_setup.sh` installs vLLM 0.11.0 and transformers 4.57.1), one command scores the
+published model on a published eval set and writes the results table, every prediction and provenance:
+
 ```
-uv run data/build_splits.py                       # essays and frozen splits
-bash scripts/pod_setup.sh                         # on a GPU machine
-python eval.py --on local --model lucycccc/qwen3-1.7b-essay-scorer \
-  --revision a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e --eval-set data/essays/eval_strat.jsonl
+python eval.py --model lucycccc/qwen3-1.7b-essay-scorer --revision a51fca5e2d6c96414265dd7e28ea0e8b9dc2a12e \
+  --eval-set hf://datasets/lucycccc/essay-scoring-distillation/eval_strat.jsonl
 ```
+
+`--eval-set` also takes any local JSONL file with `essay_id`, `score` and `full_text` (such as the staff held-out set).
+`uv run data/build_splits.py` rebuilds every split locally from the pinned source data.
 
 Data: Learning Agency Lab Automated Essay Scoring 2.0 (PERSUADE corpus), CC BY-NC 4.0. The model and the training
 targets are released under the same non-commercial license.

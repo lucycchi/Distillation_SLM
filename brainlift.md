@@ -87,7 +87,7 @@ Exact / within one / kappa, from the same two eval sets:
 | v2 | 2,943 essays, rebalanced toward 5s and 6s (repeated copies) | 51% / 91% / 0.80 | 47% / 94% / 0.73 |
 | **Published model (v3)** | **repeated copies replaced by varied teacher rewrites** | **51% / 91% / 0.78** | **51% / 97% / 0.75** |
 | Claude Opus 5.5, best prompt | frontier reference | 49% / 92% / 0.82 | 64% / 99% / 0.80 |
-| Staff held-out set | | *to fill* | |
+| Staff held-out set | | run by staff at grading time with `eval.py` | |
 
 ### What held, with evidence
 
@@ -114,7 +114,8 @@ Exact / within one / kappa, from the same two eval sets:
 
 - **Real essays.** Opus with the best prompt still leads by 13 points on the real mix, all of it on scores 2-4. The
   student is better at the extremes, but the extremes are 14% of real essays.
-- **True 6s.** The student gets 3 of 30. Only 109 score-6 essays exist in the whole training pool.
+- **True 6s.** The student gets 3 of 30. Only 118 score-6 essays exist in the whole training pool, and 109 passed the
+  teacher checks.
 - **The explanation.** The judge found the tuned model's assessments grounded only 48% of the time, against 81% for
   the base model. 44 of the 93 failures misstate the essay's length. The teacher's counts were accurate, but the
   student learned to *state* a word count without being able to *count*. The score got better while the explanation
@@ -198,7 +199,7 @@ in that range.
 
 ## What I would do next
 
-- **True 6s** need essays from outside this dataset; 109 are not enough to learn the top of the scale.
+- **True 6s** need essays from outside this dataset; the pool's 118 are not enough to learn the top of the scale.
 - **Faithfulness:** give the teacher true word counts but keep free-form targets. The fixed-structure attempt (v7)
   changed both at once, made length claims accurate (median error 10% vs 18%), and lost accuracy, so I cannot yet
   say which change did which. Or move to the 4B student where explanation quality matters.

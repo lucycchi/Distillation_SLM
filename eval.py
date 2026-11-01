@@ -1,15 +1,19 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["modal", "huggingface_hub"]
+# dependencies = ["huggingface_hub"]
 # ///
 """Score an essay eval set with a model and report agreement with the human graders.
 
-  uv run eval.py --model Qwen/Qwen3-1.7B --eval-set data/essays/eval_strat.jsonl            # on Modal (default)
-  uv run eval.py --model <hf-repo-id> --revision <commit> --eval-set data/essays/eval_natural.jsonl
-  uv run eval.py --on local --model <path-or-repo> --eval-set ...                           # on a local GPU (needs vllm)
-  uv run eval.py --self-test                                                                # offline checks only
+  python eval.py --model lucycccc/qwen3-1.7b-essay-scorer \
+      --eval-set hf://datasets/lucycccc/essay-scoring-distillation/eval_strat.jsonl    # one command, from nothing
+  python eval.py --model <hf-repo-id> --revision <commit> --eval-set path/to/set.jsonl  # any local JSONL set
+  python eval.py --on modal --model ... --eval-set ...                                  # on Modal instead of this GPU
+  python eval.py --self-test                                                            # offline checks only
 
-The eval set is JSONL with essay_id, score (the grader's 1-6) and full_text; data/build_splits.py writes them. Each run
+Runs on a local GPU with vLLM by default (scripts/pod_setup.sh installs it). The eval set is JSONL with essay_id, score
+(the grader's 1-6) and full_text: a local path, or a file in a Hugging Face dataset repo given as
+hf://datasets/<owner>/<name>/<file> (the published eval sets are byte-identical to the ones data/build_splits.py
+writes, so their checksums match). Each run
 writes results/eval/<model>__<set>__<time>/ with predictions.jsonl (one row per essay: id, true score, predicted
 score, pass, full reply), metrics.json (metrics plus provenance: the model's resolved commit, the eval code's git
 commit, the eval set's checksum, decoding settings) and metrics.md. Grading is code only: the last "Score: N" line
@@ -40,12 +44,25 @@ def git_commit():
         return "unknown"
 
 
+def read_eval_set(spec):
+    """(raw bytes, set name, dataset commit or None) for a local path or hf://datasets/<owner>/<name>/<file>."""
+    if spec.startswith("hf://datasets/"):
+        from huggingface_hub import HfApi, hf_hub_download
+
+        owner, name, filename = spec[len("hf://datasets/"):].split("/", 2)
+        repo = f"{owner}/{name}"
+        sha = HfApi().dataset_info(repo).sha
+        path = hf_hub_download(repo, filename, repo_type="dataset", revision=sha)
+        return Path(path).read_bytes(), Path(filename).stem, sha
+    return Path(spec).read_bytes(), Path(spec).stem, None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", help="Hugging Face repo id, or a local path with --on local")
+    ap.add_argument("--model", help="Hugging Face repo id, or a local model path")
     ap.add_argument("--revision", default="main", help="branch, tag or commit of the model repo")
-    ap.add_argument("--eval-set", help="JSONL eval set")
-    ap.add_argument("--on", choices=["modal", "local"], default="modal")
+    ap.add_argument("--eval-set", help="JSONL eval set: a local path or hf://datasets/<owner>/<name>/<file>")
+    ap.add_argument("--on", choices=["local", "modal"], default="local", help="local GPU (default) or Modal")
     ap.add_argument("--limit", type=int, help="first N essays only (smoke runs)")
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--out", default=str(ROOT / "results" / "eval"))
@@ -58,7 +75,7 @@ def main():
     if not (args.model and args.eval_set):
         ap.error("--model and --eval-set are required")
 
-    raw = Path(args.eval_set).read_bytes()
+    raw, set_name, set_commit = read_eval_set(args.eval_set)
     rows = [json.loads(l) for l in raw.decode().splitlines() if l.strip()][: args.limit]
     essays = [r["full_text"] for r in rows]
     print(f"Scoring {len(rows)} essays from {args.eval_set} with {args.model}@{args.revision} on {args.on}...",
@@ -80,10 +97,10 @@ def main():
         preds.append({"essay_id": r["essay_id"], "score": r["score"], "pred": p, "pass": p == r["score"],
                       "reply": reply})
     m = scoring.metrics(preds)
-    set_name = Path(args.eval_set).stem
     provenance = {
         "model": args.model, "revision_requested": args.revision, "revision_resolved": sha,
-        "eval_set": args.eval_set, "eval_set_sha256": hashlib.sha256(raw).hexdigest(), "n": len(rows),
+        "eval_set": args.eval_set, "eval_set_commit": set_commit,
+        "eval_set_sha256": hashlib.sha256(raw).hexdigest(), "n": len(rows),
         "limit": args.limit, "eval_code_commit": args.code_commit or git_commit(),
         "system_prompt_sha256": hashlib.sha256(scoring.SYSTEM_PROMPT.encode()).hexdigest()[:16],
         "decoding": {"temperature": 0.0, "max_tokens": args.max_tokens, "enable_thinking": False},
