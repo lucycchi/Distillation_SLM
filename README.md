@@ -11,6 +11,7 @@ key for the rest.
 - **Early submission checklist, results and dataset shape:** [docs/early_submission.md](docs/early_submission.md)
 - **Every experiment and decision, dated:** [research_and_decisions.md](research_and_decisions.md)
 - **Brainlift:** [brainlift.md](brainlift.md)
+- **Demo video (4:27):** https://youtu.be/KVHArbPkwEw
 - **Dataset:** [lucycccc/essay-scoring-distillation](https://huggingface.co/datasets/lucycccc/essay-scoring-distillation)
 - **Final submission checklist and pinned versions:** [docs/final_submission.md](docs/final_submission.md)
 - **Model:** [lucycccc/qwen3-1.7b-essay-scorer](https://huggingface.co/lucycccc/qwen3-1.7b-essay-scorer), commit

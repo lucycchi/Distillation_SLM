@@ -24,7 +24,7 @@ and the decoding settings.
 | Eval harness and results table, base vs tuned, own eval set and staff held-out set | Done for own sets; staff set is run by staff | Table below; harness in [eval.py](../eval.py), judge in [judge.py](../judge.py). The staff set runs with the same one command and any local JSONL path |
 | Full data-efficiency curve with a justified minimum viable N | Done | 5 sizes from 375 to 5,322 essays, spec adherence and robustness on both sets; minimum about 3,000 essays. [brainlift.md](../brainlift.md) (minimum viable dataset size) and [docs/results.md](results.md) |
 | Brainlift: behavior thesis, and whether data → behavior held, with evidence | Done | [brainlift.md](../brainlift.md) |
-| 3-5 minute demo video, tuned vs base, with one live prompt | Done (4:27) | [release/demo/demo_video.mp4](../release/demo/demo_video.mp4). No grader-supplied essay was provided, so the live segment pastes an unseen held-out essay into `demo.py --paste` (base 5, tuned 3, grader 3); see [docs/demo_runsheet.md](demo_runsheet.md) |
+| 3-5 minute demo video, tuned vs base, with one live prompt | Done (4:27) | YouTube: https://youtu.be/KVHArbPkwEw (file: [release/demo/demo_video.mp4](../release/demo/demo_video.mp4)). No grader-supplied essay was provided, so the live segment pastes an unseen held-out essay into `demo.py --paste` (base 5, tuned 3, grader 3); see [docs/demo_runsheet.md](demo_runsheet.md) |
 
 ## Verification requirements
 
