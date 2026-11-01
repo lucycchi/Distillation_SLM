@@ -7,6 +7,8 @@ essay with each, using the same prompt as the eval harness.
 
 ## The video
 
+The midpoint (early submission) video is kept as [release/demo/demo_video_midpoint.mp4](../release/demo/demo_video_midpoint.mp4).
+
 [release/demo/demo_video.mp4](../release/demo/demo_video.mp4) (4:27) is built by
 [release/demo/build_video.py](../release/demo/build_video.py), narrated in Lucy's ElevenLabs voice (keys in `.env`).
 
