@@ -11,7 +11,7 @@ mistaken for commitments.
 
 ### Research: what the PRD requires
 
-Source: [G7_W7_Train_Your_Own_Small_Learning_Model_PRD.pdf](G7_W7_Train_Your_Own_Small_Learning_Model_PRD.pdf)
+Source: the Gauntlet AI project PRD, "Train Your Own Small Learning Model" (program material, not included in this repository).
 
 - **Goal:** fine-tune a small open model (QLoRA) so it reliably holds one narrow, falsifiable behavior,
   and prove with numbers that the tuned model beats the base model at it.
@@ -1719,3 +1719,36 @@ Two seeds, scored like every other model; the faithfulness judge is on the balan
   "a 3 rather than a 2 or a 4" sentence also names both neighbours in every target.
 - **Decision:** v3 stays. Seven different levers have now been tried on the v3 recipe (contrastive text, mix, DPO, a
   4B student, more data, a stronger teacher, a fixed structure); none beat it beyond seed noise. Training stops here.
+
+## 2026-12-22: are answer-key targets less faithful? (teacher targets judged by source)
+
+**Question:** the tuned 1.7B's assessments are grounded 48% of the time against 81% for the base model. Did
+regenerating with the grader's score as an answer key teach the student to justify a score rather than read the essay?
+If so, the answer-key targets themselves should be less grounded than the filter-pass targets.
+
+**Method:** [scripts/judge_targets.py](scripts/judge_targets.py) runs [judge.py](judge.py)'s rubric and judge
+(Gemini 3.8 Flash) on v3's training targets, not on model outputs: up to 40 per true score and source (seed 0), because
+answer-key targets are concentrated at scores 1, 5 and 6. 448 targets, 0 judge errors. Verdicts:
+`results/judge_targets/v3/judge.jsonl`.
+
+| True score | Filter pass grounded | Answer-key pass grounded |
+|---|---|---|
+| 1 | 39/40 | 40/40 |
+| 2 | 38/40 | 38/40 |
+| 3 | 39/40 | 38/40 |
+| 4 | 39/40 | 40/40 |
+| 5 | 39/40 | 40/40 |
+| 6 | 8/8 (all there are) | 39/40 |
+| Scores 2-5, equal counts | 155/160 (97%, 93-99%) | 156/160 (98%, 94-99%) |
+
+Consistent: 247 of 248 or better on both sources. Length claims are accurate in both (median error 8% filter, 7%
+answer key); answer-key targets state a word count less often (90 of 240 vs 175 of 208).
+
+- **The hypothesis does not hold.** Answer-key targets are as faithful as filter-pass targets at every score, and both
+  are about 97% grounded. The same judge passes 81% of the base model's assessments and 48% of the tuned model's, so it
+  is not simply lenient.
+- **So the unfaithfulness is created in training, not inherited from the data.** The 1.7B learns the targets' form (a
+  word count, named errors, a quoted phrase) without reproducing it accurately for a new essay. This fits the earlier
+  evidence: the 4B student on the same data is 79% grounded, and grounded rises with data (27% → 48% → 57%).
+- **Next, if faithfulness matters:** move facts the student cannot get right (word count) into the input, computed by
+  code; or train the 1.7B to quote and describe less and score more briefly; or use the 4B.
