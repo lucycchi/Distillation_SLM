@@ -19,3 +19,8 @@ screen/data/
 data/raw/
 data/essays/
 release/demo/build/
+
+# Personal interview prep notes
+docs/interview_faithfulness.md
+# Program PRDs: not ours to publish
+G7_W7_*.pdf
